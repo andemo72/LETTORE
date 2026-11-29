@@ -1783,7 +1783,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-set').appendChild(d);
     }
-    d.textContent = 'Eventi (v107): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v108): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
@@ -1832,16 +1832,29 @@
         if (t) { idxs.push(j); pieces(t).forEach(function (pt) { texts.push(pt); owner.push(idxs.length - 1); }); }
       }
       if (!idxs.length) { sink.finish(); return null; }
-      if (k === start && /Android/i.test(navigator.userAgent)) { /* v107 */
-        var s0 = idxs[0], k0 = pKey + '|' + cfg.rate + '|' + spokenText(s0), h0 = vMem.get(k0);
-        if (h0) {
-          vMem.delete(k0); vMem.set(k0, h0);
-          return Promise.resolve(room()).then(function () {
-            if (g !== gen) return;
-            logEv('v107 memoria subito +' + (Date.now() - window.v104t) + 'ms hidden=' + document.hidden);
-            sink.add(h0.pcm, h0.rate, s0); showDiag();
-            return batch(s0 + 1, 8);
-          });
+      if (/Android/i.test(navigator.userAgent)) { /* v108 */
+        var mKey = function (i) { return pKey + '|' + cfg.rate + '|' + spokenText(idxs[i]); };
+        if (vMem.has(mKey(0))) {
+          var mp = 0;
+          var mEnd = function () {
+            logEv('v108 memoria ' + mp + ' frasi +' + (Date.now() - window.v104t) + 'ms hidden=' + document.hidden);
+          };
+          var mNext = function () {
+            if (g !== gen) return null;
+            if (mp >= idxs.length) { mEnd(); return batch(idxs[mp - 1] + 1, 8); }
+            if (!vMem.has(mKey(mp))) { mEnd(); return batch(idxs[mp], 8); }
+            return Promise.resolve(room()).then(function () {
+              if (g !== gen) return null;
+              var key = mKey(mp), h = vMem.get(key);
+              if (!h) return batch(idxs[mp], 8);
+              vMem.delete(key); vMem.set(key, h);
+              if (mp === 0) logEv('v108 memoria subito +' + (Date.now() - window.v104t) + 'ms hidden=' + document.hidden);
+              sink.add(h.pcm, h.rate, idxs[mp]); showDiag();
+              mp++;
+              return mNext();
+            });
+          };
+          return mNext();
         }
       }
       phase('fonemi frasi ' + k);
