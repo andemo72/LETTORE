@@ -1783,7 +1783,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-set').appendChild(d);
     }
-    d.textContent = 'Eventi (v104): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v105): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
@@ -1833,6 +1833,7 @@
       if (!idxs.length) { sink.finish(); return null; }
       phase('fonemi frasi ' + k);
       return PiperEngine.phonemize(texts, esp).then(function (all) {
+        if (k === start && /Android/i.test(navigator.userAgent)) logEv('v105 fonemi +' + (Date.now() - window.v104t) + 'ms hidden=' + document.hidden);
         var chain = Promise.resolve();
         idxs.forEach(function (si, n) {
           chain = chain.then(function () {
@@ -1853,6 +1854,7 @@
                 for (x = 0; x < parts.length; x++) { pcm.set(parts[x], o); o += parts[x].length + gap; }
                 diag.gen += (performance.now() - t0) / 1000; diag.aud += pcm.length / rate; showDiag();
                 lastPend = { i: si, len: sents[si].t.length, t: Date.now(), n: ++runCount }; if (!phTimer) phTimer = setTimeout(phFlush, 4000);
+                if (k === start && /Android/i.test(navigator.userAgent)) logEv('v105 audio pronto +' + (Date.now() - window.v104t) + 'ms hidden=' + document.hidden);
                 sink.add(pcm, rate, si);
               });
             });
