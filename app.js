@@ -1690,7 +1690,7 @@
     if (!pAudio.sil) { pAudio.sil = document.createElement('audio'); pAudio.sil.setAttribute('playsinline', ''); pAudio.sil.preload = 'auto'; document.body.appendChild(pAudio.sil); } /* v90 secondo lettore */
     var si = pAudio.sil; si.src = silURL; si.loop = true;
     si.onpause = function () { if (!stopped && held && g === gen) logEv('silenzio: pause'); };
-    var u = si.play(); if (u && u.then) u.then(function () { if (!held) si.pause(); }, function (e) { if (!stopped) logEv('silenzio non sbloccato: ' + e.name); });
+    var u = si.play(); if (u && u.then) u.then(function () { /* v94 silenzio sempre acceso */ }, function (e) { if (!stopped) logEv('silenzio non sbloccato: ' + e.name); });
     ['pause', 'error', 'stalled'].forEach(function (n) {
       au['on' + n] = function () { if (!stopped && g === gen && !(n === 'pause' && (au.ended || held))) logEv('audio: ' + n + (n === 'error' && au.error ? ' ' + au.error.code : '')); };
     });
@@ -1754,7 +1754,7 @@
       hold: function () { held = true; var s = si.play(); if (s && s.then) s.then(function () { logEv('silenzio avviato'); }, function (e) { logEv('silenzio rifiutato: ' + e.name); }); au.pause(); [0, 1000, 3000].forEach(function (ms) { setTimeout(function () { if (!stopped) logEv('v91 +' + (ms / 1000) + 's: au.paused=' + au.paused + ' t=' + au.currentTime.toFixed(1) + ' si.paused=' + si.paused); }, ms); }); }, /* v90 due lettori; v91 diagnostica */
       resume: function () {
         held = false; lastT = Date.now();
-        if (curItem) { var r = au.play(); if (r && r.then) r.then(function () { if (!held) si.pause(); logEv('ripresa: play accettato'); }, function (e) { logEv('ripresa fallita: ' + e.name); }); } /* v90 */
+        if (curItem) { var r = au.play(); if (r && r.then) r.then(function () { /* v94 silenzio sempre acceso */ logEv('ripresa: play accettato'); }, function (e) { logEv('ripresa fallita: ' + e.name); }); } /* v90 */
         else if (done && !q.length) { if (g === gen) pause(); }
         else maybeStart();
       },
@@ -1778,7 +1778,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-set').appendChild(d);
     }
-    d.textContent = 'Eventi (v93): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v94): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
