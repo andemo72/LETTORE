@@ -1691,6 +1691,15 @@
       au['on' + n] = function () { if (!stopped && g === gen && !(n === 'pause' && (au.ended || held))) logEv('audio: ' + n + (n === 'error' && au.error ? ' ' + au.error.code : '') + (n === 'stalled' ? ' [v96 t=' + au.currentTime.toFixed(1) + ' dur=' + (isFinite(au.duration) ? au.duration.toFixed(1) : '?') + ' rs=' + au.readyState + ' frase=' + (curItem ? curItem.i : '-') + ' coda=' + q.length + ']' : '')); };
     });
     au.ontimeupdate = function () { lastT = Date.now(); };
+    var logStalled = au.onstalled; /* v100 */
+    au.onstalled = function () {
+      logStalled();
+      var ci = curItem;
+      if (stopped || held || g !== gen || !ci || ci.v100 || au.currentTime >= 0.1 || au.readyState >= 2) return;
+      ci.v100 = true; lastT = Date.now(); logEv('v100 stalled t=0: ricarico frase ' + ci.i);
+      au.loop = false; au.src = ci.url;
+      var r = au.play(); if (r && r.then) r.then(function () { logEv('v100 frase ' + ci.i + ': secondo play accettato'); }, function (e) { logEv('v100 frase ' + ci.i + ': secondo play rifiutato ' + e.name); });
+    };
     // guardiano: se l'iPhone ferma l'audio senza avvisare, lo fa ripartire
     var wd = setInterval(function () {
       if (stopped) { clearInterval(wd); return; }
@@ -1774,7 +1783,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-set').appendChild(d);
     }
-    d.textContent = 'Eventi (v99): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v100): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
