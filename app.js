@@ -1713,7 +1713,7 @@
       }
     }, 2000);
     // suono muto partito dal tocco dell'utente: iOS permette poi di continuare da solo
-    au.src = URL.createObjectURL(wavBlob(new Float32Array(2205), 22050, 0));
+    au.src = /Android/i.test(navigator.userAgent) ? silURL : URL.createObjectURL(wavBlob(new Float32Array(2205), 22050, 0)); au.loop = /Android/i.test(navigator.userAgent); /* v103 Android avvio 10 s */
     au.v98n = 0; var p0 = au.play(); if (p0 && p0.then) p0.then(function () { logEv('v98 suono muto avvio: play accettato'); }, function (e) { logEv('v98 suono muto avvio: rifiutato ' + e.name); });
     // se la voce non riesce a stare al passo, invece di fermarsi a ogni frase accumula un po' di audio e riparte
     function target() { return Math.min(6 + 4 * underruns, 20); }
@@ -1783,7 +1783,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-set').appendChild(d);
     }
-    d.textContent = 'Eventi (v102): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v103): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
