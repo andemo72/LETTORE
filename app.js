@@ -1676,7 +1676,7 @@
   function logEv(t) {
     var d = new Date();
     evlog.push(('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2) + ' ' + t);
-    if (evlog.length > 30) evlog.shift();
+    if (evlog.length > 60) evlog.shift(); /* v98 */
     try { showDiag(); } catch (e) {}
   }
   function makeSink(g) {
@@ -1700,12 +1700,12 @@
       if (!curItem && q.length && !waiting) { logEv('coda ferma: riparto'); next(); }
       if (curItem && Date.now() - lastT > 12000) {
         var i = curItem.i; lastT = Date.now(); logEv('audio fermo: ripartenza dalla frase ' + i);
-        setTimeout(function () { if (g === gen && playing) speak(i); }, 0);
+        setTimeout(function () { logEv('v98 guardiano: speak(' + i + ') g=' + g + ' gen=' + gen + ' playing=' + playing + (g === gen && playing ? ' eseguito' : ' saltato')); if (g === gen && playing) speak(i); }, 0);
       }
     }, 2000);
     // suono muto partito dal tocco dell'utente: iOS permette poi di continuare da solo
     au.src = URL.createObjectURL(wavBlob(new Float32Array(2205), 22050, 0));
-    var p0 = au.play(); if (p0 && p0.catch) p0.catch(function () {});
+    au.v98n = 0; var p0 = au.play(); if (p0 && p0.then) p0.then(function () { logEv('v98 suono muto avvio: play accettato'); }, function (e) { logEv('v98 suono muto avvio: rifiutato ' + e.name); });
     // se la voce non riesce a stare al passo, invece di fermarsi a ogni frase accumula un po' di audio e riparte
     function target() { return Math.min(6 + 4 * underruns, 20); }
     function maybeStart() {
@@ -1725,7 +1725,7 @@
       }
       curItem = q.shift(); lastT = Date.now();
       au.loop = false; au.src = curItem.url;
-      var pp = au.play(); if (chk > 0) { chk--; var fi = curItem.i; if (pp && pp.then) pp.then(function () { logEv('v96 frase ' + fi + ': play accettato'); }, function (e) { logEv('v96 frase ' + fi + ': play rifiutato ' + e.name); }); }
+      var pp = au.play(); if (chk > 0 || au.v98n < 3) { if (chk > 0) chk--; au.v98n++; var fi = curItem.i; if (pp && pp.then) pp.then(function () { logEv('v96 frase ' + fi + ': play accettato'); }, function (e) { logEv('v96 frase ' + fi + ': play rifiutato ' + e.name); }); }
       if (pp && pp.catch) pp.catch(function (e) { if (e.name !== 'AbortError') toast('Audio bloccato: tocca Leggi di nuovo', 4000); });
       if (g === gen) show(curItem.i);
     }
@@ -1774,7 +1774,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-set').appendChild(d);
     }
-    d.textContent = 'Eventi (v97): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v98): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
@@ -1863,7 +1863,7 @@
     var g = ++gen;
     window.speechSynthesis.cancel();
     piperStop(); stopKeep();
-    diag.gen = 0; diag.aud = 0;
+    diag.gen = 0; diag.aud = 0; logEv('v98 piperSpeak frase ' + i + ' gen=' + g);
     var sink = makeSink(g);          // va creato subito, dentro il tocco dell'utente
     pSink = sink;
     requestWake();
