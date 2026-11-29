@@ -1750,7 +1750,7 @@
       hold: function () { if (!held) pos = curItem ? au.currentTime : 0; held = true; au.onloadedmetadata = null; au.loop = true; au.src = silURL; var s = au.play(); if (s && s.then) s.then(function () { logEv('silenzio avviato'); }, function (e) { logEv('silenzio rifiutato: ' + e.name); }); [0, 1000, 3000].forEach(function (ms) { setTimeout(function () { if (!stopped) logEv('v95 +' + (ms / 1000) + 's: held=' + held + ' au.paused=' + au.paused + ' punto=' + pos.toFixed(1)); }, ms); }); }, /* v95 un solo lettore */
       resume: function () {
         held = false; chk = 3; lastT = Date.now();
-        if (curItem) { var at = pos; au.loop = false; au.src = curItem.url; au.onloadedmetadata = function () { au.onloadedmetadata = null; if (at > 0) { au.currentTime = at; logEv('v96 salto a ' + at.toFixed(1) + ' dur=' + (isFinite(au.duration) ? au.duration.toFixed(1) : '?') + ' ora=' + au.currentTime.toFixed(1)); } }; var r = au.play(); if (r && r.then) r.then(function () { logEv('ripresa: play accettato dal punto ' + at.toFixed(1)); }, function (e) { logEv('ripresa fallita: ' + e.name); }); } /* v95 */
+        if (curItem) { var at = pos; au.loop = false; au.src = curItem.url; var r = au.play(); if (r && r.then) r.then(function () { logEv('v97 ripresa: play accettato, frase da capo (pausa a ' + at.toFixed(1) + ')'); }, function (e) { logEv('ripresa fallita: ' + e.name); }); } /* v95 */
         else if (done && !q.length) { if (g === gen) pause(); }
         else maybeStart();
       },
@@ -1774,7 +1774,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-set').appendChild(d);
     }
-    d.textContent = 'Eventi (v96): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v97): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
