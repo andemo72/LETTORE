@@ -1751,7 +1751,7 @@
         done = true;
         if (!curItem && !q.length) { if (g === gen) pause(); } else maybeStart();
       },
-      hold: function () { held = true; var s = si.play(); if (s && s.then) s.then(function () { logEv('silenzio avviato'); }, function (e) { logEv('silenzio rifiutato: ' + e.name); }); au.pause(); }, /* v90 due lettori */
+      hold: function () { held = true; var s = si.play(); if (s && s.then) s.then(function () { logEv('silenzio avviato'); }, function (e) { logEv('silenzio rifiutato: ' + e.name); }); au.pause(); [0, 1000, 3000].forEach(function (ms) { setTimeout(function () { if (!stopped) logEv('v91 +' + (ms / 1000) + 's: au.paused=' + au.paused + ' t=' + au.currentTime.toFixed(1) + ' si.paused=' + si.paused); }, ms); }); }, /* v90 due lettori; v91 diagnostica */
       resume: function () {
         held = false; lastT = Date.now();
         if (curItem) { var r = au.play(); if (r && r.then) r.then(function () { if (!held) si.pause(); logEv('ripresa: play accettato'); }, function (e) { logEv('ripresa fallita: ' + e.name); }); } /* v90 */
@@ -1778,7 +1778,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-set').appendChild(d);
     }
-    d.textContent = 'Eventi (v90): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v91): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
