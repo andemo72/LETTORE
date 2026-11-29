@@ -1783,10 +1783,11 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-set').appendChild(d);
     }
-    d.textContent = 'Eventi (v105): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v106): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
+  var vMem = new Map(); /* v106 memoria frasi Android */
   function piperLoop(st, sink, g, start) {
     var esp = (st.cfg.espeak && st.cfg.espeak.voice) || 'it';
     function room() { return (g === gen && sink.ahead() > 45) ? sleepMs(300).then(room) : null; }
@@ -1842,6 +1843,12 @@
             if (!mine.length) return;
             return Promise.resolve(room()).then(function () {
               if (g !== gen) return;
+              var ck = pKey + '|' + cfg.rate + '|' + spokenText(si), hit = /Android/i.test(navigator.userAgent) ? vMem.get(ck) : null; /* v106 */
+              if (hit) {
+                vMem.delete(ck); vMem.set(ck, hit);
+                if (k === start) logEv('v106 dalla memoria +' + (Date.now() - window.v104t) + 'ms hidden=' + document.hidden);
+                sink.add(hit.pcm, hit.rate, si); showDiag(); return;
+              }
               var t0 = performance.now(), parts = [], rate = 22050, ch = Promise.resolve();
               mine.forEach(function (ids) {
                 ch = ch.then(function () { if (g !== gen) return; return runOne(ids).then(function (r) { rate = r.rate; parts.push(r.pcm); }); });
@@ -1855,6 +1862,7 @@
                 diag.gen += (performance.now() - t0) / 1000; diag.aud += pcm.length / rate; showDiag();
                 lastPend = { i: si, len: sents[si].t.length, t: Date.now(), n: ++runCount }; if (!phTimer) phTimer = setTimeout(phFlush, 4000);
                 if (k === start && /Android/i.test(navigator.userAgent)) logEv('v105 audio pronto +' + (Date.now() - window.v104t) + 'ms hidden=' + document.hidden);
+                if (/Android/i.test(navigator.userAgent) && peakOf(pcm) >= 0.01 && peakOf(pcm) <= 50) { vMem.set(ck, { pcm: pcm.slice(), rate: rate }); if (vMem.size > 30) vMem.delete(vMem.keys().next().value); } /* v106 */
                 sink.add(pcm, rate, si);
               });
             });
