@@ -1686,9 +1686,13 @@
       document.body.appendChild(pAudio);
     }
     var au = pAudio, q = [], curItem = null, buffered = 0, stopped = false, done = false, underruns = 0, waiting = false, held = false;
-    var lastT = Date.now(); var heldT = 0, silURL = URL.createObjectURL(wavBlob(new Float32Array(22050), 22050, 0)); /* v87 */
+    var lastT = Date.now(), silURL = URL.createObjectURL(wavBlob(new Float32Array(22050), 22050, 0)); /* v87 */
+    if (!pAudio.sil) { pAudio.sil = document.createElement('audio'); pAudio.sil.setAttribute('playsinline', ''); pAudio.sil.preload = 'auto'; document.body.appendChild(pAudio.sil); } /* v90 secondo lettore */
+    var si = pAudio.sil; si.src = silURL; si.loop = true;
+    si.onpause = function () { if (!stopped && held && g === gen) logEv('silenzio: pause'); };
+    var u = si.play(); if (u && u.then) u.then(function () { if (!held) si.pause(); }, function (e) { if (!stopped) logEv('silenzio non sbloccato: ' + e.name); });
     ['pause', 'error', 'stalled'].forEach(function (n) {
-      au['on' + n] = function () { if (!stopped && g === gen && !(n === 'pause' && au.ended)) logEv('audio: ' + n + (n === 'error' && au.error ? ' ' + au.error.code : '')); };
+      au['on' + n] = function () { if (!stopped && g === gen && !(n === 'pause' && (au.ended || held))) logEv('audio: ' + n + (n === 'error' && au.error ? ' ' + au.error.code : '')); };
     });
     au.ontimeupdate = function () { lastT = Date.now(); };
     // guardiano: se l'iPhone ferma l'audio senza avvisare, lo fa ripartire
@@ -1725,7 +1729,7 @@
       }
       curItem = q.shift(); lastT = Date.now();
       au.loop = false; au.src = curItem.url;
-      var pp = au.play();
+      var pp = au.play(); if (pp && pp.then) pp.then(function () { if (!held) si.pause(); }, function () {}); /* v90 */
       if (pp && pp.catch) pp.catch(function (e) { if (e.name !== 'AbortError') toast('Audio bloccato: tocca Leggi di nuovo', 4000); });
       if (g === gen) show(curItem.i);
     }
@@ -1747,15 +1751,15 @@
         done = true;
         if (!curItem && !q.length) { if (g === gen) pause(); } else maybeStart();
       },
-      hold: function () { held = true; if (curItem) heldT = au.currentTime; au.src = silURL; au.loop = true; var s = au.play(); if (s && s.catch) s.then(function () { logEv('silenzio avviato'); }, function (e) { logEv('silenzio rifiutato: ' + e.name); }); }, /* v87 silenzio in loop */
+      hold: function () { held = true; var s = si.play(); if (s && s.then) s.then(function () { logEv('silenzio avviato'); }, function (e) { logEv('silenzio rifiutato: ' + e.name); }); au.pause(); }, /* v90 due lettori */
       resume: function () {
         held = false; lastT = Date.now();
-        if (curItem) { au.loop = false; au.src = curItem.url; au.onloadedmetadata = function () { au.onloadedmetadata = null; try { au.currentTime = heldT; } catch (e) {} }; var r = au.play(); if (r && r.catch) r.then(function () { logEv('ripresa: play accettato'); }, function (e) { logEv('ripresa fallita: ' + e.name); }); } /* v87 */
+        if (curItem) { var r = au.play(); if (r && r.then) r.then(function () { if (!held) si.pause(); logEv('ripresa: play accettato'); }, function (e) { logEv('ripresa fallita: ' + e.name); }); } /* v90 */
         else if (done && !q.length) { if (g === gen) pause(); }
         else maybeStart();
       },
       stop: function () {
-        stopped = true; clearInterval(wd); au.onended = null; au.loop = false; au.pause(); URL.revokeObjectURL(silURL);
+        stopped = true; clearInterval(wd); au.onended = null; au.loop = false; au.pause(); si.pause(); si.removeAttribute('src'); URL.revokeObjectURL(silURL);
         if (waiting) toast('');
         q.forEach(function (it) { URL.revokeObjectURL(it.url); }); q = [];
         if (curItem) { URL.revokeObjectURL(curItem.url); curItem = null; }
@@ -1774,7 +1778,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-set').appendChild(d);
     }
-    d.textContent = 'Eventi (v89): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v90): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
