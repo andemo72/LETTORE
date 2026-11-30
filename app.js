@@ -1792,7 +1792,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-set').appendChild(d);
     }
-    d.textContent = 'Eventi (v126): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v127): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
@@ -1827,7 +1827,7 @@
     }
     function room() {
       if (g !== gen) return null;
-      if (!preDone && start > 0 && /Android/i.test(navigator.userAgent) && sink.ahead() > 20) return prePrev().then(room);
+      if (!preDone && start > 0 && /Android/i.test(navigator.userAgent) && sink.ahead() > 10) return prePrev().then(room); /* v127 soglia 10 */
       return sink.ahead() > 45 ? sleepMs(300).then(room) : null;
     }
     // frasi lunghe: calcolate a pezzi (consumano meno memoria: l'iPhone chiude l'app se ne serve troppa) e riunite
