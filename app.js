@@ -1674,9 +1674,10 @@
   }
   function phase(t) { phPend = { t: t, at: Date.now() }; if (!phTimer) phTimer = setTimeout(phFlush, 4000); }
   function logEv(t) {
+    var A = /Android/i.test(navigator.userAgent); if (A && /^v(116|118|119|121) /.test(t)) return; /* v125 */
     var d = new Date();
     evlog.push(('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2) + ' ' + t);
-    if (evlog.length > 60) evlog.shift(); /* v98 */
+    if (evlog.length > (A ? 150 : 60)) evlog.shift(); /* v125 */
     try { showDiag(); } catch (e) {}
   }
   function makeSink(g) {
@@ -1791,7 +1792,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-set').appendChild(d);
     }
-    d.textContent = 'Eventi (v124): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v125): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
