@@ -1385,7 +1385,7 @@
   var keepAu = null, awayTimer = null, awayStopped = false, AWAY_MIN = 20;
   // 1 secondo di silenzio vero, in loop: fa considerare l'app "in riproduzione" (notifica con i comandi, niente sospensione)
   function makeSilentUrl() {
-    var rate = 8000, n = rate, buf = new ArrayBuffer(44 + n), v = new DataView(buf), k;
+    var rate = 8000, n = (IS_ANDROID ? rate * 10 : rate), buf = new ArrayBuffer(44 + n), v = new DataView(buf), k;
     function w(o, str) { for (k = 0; k < str.length; k++) v.setUint8(o + k, str.charCodeAt(k)); }
     w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVE'); w(12, 'fmt ');
     v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
@@ -1447,13 +1447,13 @@
   function holdKey() { return [book && book.id, cur, voice && voice.voiceURI, cfg.rate, cfg.pauseMs].join('|'); }
   function softPause() { bannerAct = true; /* v89 */
     if (!(playing && voice && voice.piper && pSink)) { if (playing) pause(); return; }
-    playing = false; pHold = holdKey(); pSink.hold();
+    playing = false; pHold = holdKey(); pSink.hold(); if (IS_ANDROID) stopKeep(); /* v120 */
     try { localStorage.removeItem('lettore-playing'); } catch (e) {}
     clearAway(); updatePlayBtn(); releaseWake();
   }
   function resumeOrSpeak() { bannerAct = true; /* v89 */
     if (!(pSink && pHold && pHold === holdKey())) { pHold = ''; speak(cur); return; }
-    pHold = ''; playing = true; pSink.resume();
+    pHold = ''; playing = true; pSink.resume(); if (IS_ANDROID) startKeep(); /* v120 */
     try { localStorage.setItem('lettore-playing', String(Date.now())); } catch (e) {}
     logEv('ripresa dalla pausa'); updatePlayBtn(); requestWake();
   }
@@ -1791,7 +1791,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-set').appendChild(d);
     }
-    d.textContent = 'Eventi (v119): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v120): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
@@ -1914,7 +1914,7 @@
     show(i);
     var g = ++gen;
     window.speechSynthesis.cancel();
-    piperStop(true); stopKeep();
+    piperStop(true); if (IS_ANDROID) startKeep(); else stopKeep(); /* v120 */
     diag.gen = 0; diag.aud = 0; window.v104t = Date.now(); logEv('v98 piperSpeak frase ' + i + ' gen=' + g + (/Android/i.test(navigator.userAgent) ? ' hidden=' + document.hidden : '')); /* v104 */
     var sink = makeSink(g);          // va creato subito, dentro il tocco dell'utente
     pSink = sink;
