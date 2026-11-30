@@ -1791,11 +1791,13 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-set').appendChild(d);
     }
-    d.textContent = 'Eventi (v123): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v124): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
   var vMem = new Map(); /* v106 memoria frasi Android */
+  var wPend = 0; /* v124 log coda Worker */
+  (function () { if (!IS_ANDROID || !window.PiperEngine) return; ['phonemize', 'run'].forEach(function (n) { var o = PiperEngine[n]; if (typeof o !== 'function') return; PiperEngine[n] = function () { var t = Date.now(), p = wPend++; if (p > 0) logEv('v124 ' + n + ' inviato, in coda davanti: ' + p + ' +' + (t - window.v104t) + 'ms'); return o.apply(PiperEngine, arguments).then(function (r) { wPend--; var d = Date.now() - t; if (d > 1500) logEv('v124 ' + n + ' finito dopo ' + d + 'ms (davanti erano ' + p + ')'); return r; }, function (e) { wPend--; throw e; }); }; }); })();
   function piperLoop(st, sink, g, start) {
     var esp = (st.cfg.espeak && st.cfg.espeak.voice) || 'it';
     var preDone = false; /* v123 */
