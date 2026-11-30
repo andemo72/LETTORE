@@ -1791,14 +1791,42 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-set').appendChild(d);
     }
-    d.textContent = 'Eventi (v122): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v123): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
   var vMem = new Map(); /* v106 memoria frasi Android */
   function piperLoop(st, sink, g, start) {
     var esp = (st.cfg.espeak && st.cfg.espeak.voice) || 'it';
-    function room() { return (g === gen && sink.ahead() > 45) ? sleepMs(300).then(room) : null; }
+    var preDone = false; /* v123 */
+    function prePrev() {
+      preDone = true;
+      var p = start - 1; while (p > 0 && !spokenText(p)) p--;
+      var t = spokenText(p), ck = pKey + '|' + cfg.rate + '|' + t, t0 = Date.now();
+      if (!t || vMem.has(ck)) return Promise.resolve();
+      return PiperEngine.phonemize(pieces(t), esp).then(function (all) {
+        var parts = [], rate = 22050, ch = Promise.resolve();
+        all.forEach(function (ids) {
+          if (ids && ids.length) ch = ch.then(function () { if (g !== gen) return; return runOne(ids).then(function (r) { rate = r.rate; parts.push(r.pcm); }); });
+        });
+        return ch.then(function () {
+          if (g !== gen || !parts.length) return;
+          var gap = Math.round(rate * 0.06), tot = 0, o = 0, x;
+          parts.forEach(function (pc) { tot += pc.length + gap; });
+          var pcm = new Float32Array(tot - gap);
+          for (x = 0; x < parts.length; x++) { pcm.set(parts[x], o); o += parts[x].length + gap; }
+          if (peakOf(pcm) >= 0.01 && peakOf(pcm) <= 50) {
+            vMem.set(ck, { pcm: pcm, rate: rate }); if (vMem.size > 30) vMem.delete(vMem.keys().next().value);
+            logEv('v123 precedente pronta +' + (Date.now() - t0) + 'ms hidden=' + document.hidden);
+          }
+        });
+      }).catch(function () { logEv('v123 precedente non riuscita'); });
+    }
+    function room() {
+      if (g !== gen) return null;
+      if (!preDone && start > 0 && /Android/i.test(navigator.userAgent) && sink.ahead() > 20) return prePrev().then(room);
+      return sink.ahead() > 45 ? sleepMs(300).then(room) : null;
+    }
     // frasi lunghe: calcolate a pezzi (consumano meno memoria: l'iPhone chiude l'app se ne serve troppa) e riunite
     function pieces(t) {
       var MAXP = 150;
