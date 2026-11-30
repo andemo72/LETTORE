@@ -1741,7 +1741,7 @@
       }
       curItem = q.shift(); lastT = Date.now();
       au.loop = false; au.src = curItem.url;
-      var pp = au.play(); if (chk > 0 || au.v98n < 3) { if (chk > 0) chk--; au.v98n++; var fi = curItem.i; if (pp && pp.then) pp.then(function () { logEv('v96 frase ' + fi + ': play accettato' + (/Android/i.test(navigator.userAgent) && window.v104t ? ' +' + (Date.now() - window.v104t) + 'ms hidden=' + document.hidden : '')); }, function (e) { logEv('v96 frase ' + fi + ': play rifiutato ' + e.name); }); }
+      var pp = au.play(); if (!IS_ANDROID && !mp3Au && !au.v128 && pp && pp.then) { au.v128 = true; pp.then(function () { mediaButtons(); logEv('v128 tasti riconsegnati'); }, function () {}); } /* v128 iPhone */ if (chk > 0 || au.v98n < 3) { if (chk > 0) chk--; au.v98n++; var fi = curItem.i; if (pp && pp.then) pp.then(function () { logEv('v96 frase ' + fi + ': play accettato' + (/Android/i.test(navigator.userAgent) && window.v104t ? ' +' + (Date.now() - window.v104t) + 'ms hidden=' + document.hidden : '')); }, function (e) { logEv('v96 frase ' + fi + ': play rifiutato ' + e.name); }); }
       if (pp && pp.catch) pp.catch(function (e) { if (e.name !== 'AbortError') toast('Audio bloccato: tocca Leggi di nuovo', 4000); });
       if (g === gen) show(curItem.i);
     }
@@ -1792,7 +1792,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-set').appendChild(d);
     }
-    d.textContent = 'Eventi (v127): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v128): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
