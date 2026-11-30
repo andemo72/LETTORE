@@ -1398,10 +1398,10 @@
     if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) return; /* v66b prova iOS */
     try {
       if (!keepAu) { keepAu = new Audio(makeSilentUrl()); keepAu.loop = true; }
-      var pr = keepAu.play(); if (pr && pr.catch) pr.catch(function () {});
+      var pr = keepAu.play(); if (pr && pr.then) pr.then(function () { logEv('v121 silenzio-loop: play accettato'); }, function (e) { logEv('v121 silenzio-loop: rifiutato ' + (e && e.name)); }); setTimeout(function () { try { logEv('v121 silenzio-loop +500ms: paused=' + keepAu.paused + ' t=' + keepAu.currentTime.toFixed(1)); } catch (e2) {} }, 500); /* v121 log */
     } catch (e) {}
   }
-  function stopKeep() { if (keepAu) { try { keepAu.pause(); } catch (e) {} } }
+  function stopKeep() { if (keepAu) { try { if (!keepAu.paused) logEv('v121 silenzio-loop: fermato'); keepAu.pause(); } catch (e) {} } }
   function setMeta() {
     if ('mediaSession' in navigator && window.MediaMetadata) {
       try { navigator.mediaSession.metadata = new MediaMetadata({ title: book ? book.title : 'Lettura', artist: 'DEMOreader' }); } catch (e) {}
@@ -1791,7 +1791,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-set').appendChild(d);
     }
-    d.textContent = 'Eventi (v120): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v121): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
