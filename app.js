@@ -1719,7 +1719,7 @@
     // se la voce non riesce a stare al passo, invece di fermarsi a ogni frase accumula un po' di audio e riparte
     function target() { return Math.min(6 + 4 * underruns, 20); }
     function park() { /* v115 Android */
-      if (!/Android/i.test(navigator.userAgent) || stopped || !held || curItem || !q.length) return;
+      if (true /* v117: park spento */ || stopped || !held || curItem || !q.length) return;
       curItem = q.shift(); curItem.parked = true; pos = 0; au.loop = false; au.src = curItem.url; au.pause();
       logEv('v115 frase ' + curItem.i + ' pronta in pausa');
     }
@@ -1762,11 +1762,13 @@
         done = true;
         if (!curItem && !q.length) { if (g === gen) pause(); } else maybeStart();
       },
-      hold: function () { if (!held) pos = curItem ? au.currentTime : 0; held = true; au.onloadedmetadata = null; park(); if (/Android/i.test(navigator.userAgent) && curItem) { au.pause(); logEv('v112 pausa semplice a ' + pos.toFixed(1)); return; } au.loop = true; au.src = silURL; var s = au.play(); if (s && s.then) s.then(function () { logEv('silenzio avviato'); }, function (e) { logEv('silenzio rifiutato: ' + e.name); }); [0, 1000, 3000].forEach(function (ms) { setTimeout(function () { if (!stopped) logEv('v95 +' + (ms / 1000) + 's: held=' + held + ' au.paused=' + au.paused + ' punto=' + pos.toFixed(1)); }, ms); }); if (/Android/i.test(navigator.userAgent)) setTimeout(function () { if (false /* v115: v110 spento */ && held && !stopped && au.loop && au.src === silURL && !au.paused) { au.pause(); logEv('v110 pausa dopo silenzio'); if (/Android/i.test(navigator.userAgent)) try { var md = navigator.mediaSession.metadata; if (md) { navigator.mediaSession.metadata = new MediaMetadata({ title: md.title, artist: md.artist, album: md.album, artwork: md.artwork }); logEv('v111 metadata riscritta'); } else logEv('v111 metadata assente'); } catch (x) { logEv('v111 errore: ' + x.name); } } }, 1000); }, /* v95 un solo lettore */
+      hold: function () { if (!held) pos = curItem ? au.currentTime : 0; held = true; au.onloadedmetadata = null; park(); if (/Android/i.test(navigator.userAgent) && (curItem || au.src === silURL)) { au.pause(); logEv('v117 pausa semplice (' + (curItem ? 'frase' : 'silenzio') + ') a ' + pos.toFixed(1)); return; } au.loop = true; au.src = silURL; var s = au.play(); if (s && s.then) s.then(function () { logEv('silenzio avviato'); }, function (e) { logEv('silenzio rifiutato: ' + e.name); }); [0, 1000, 3000].forEach(function (ms) { setTimeout(function () { if (!stopped) logEv('v95 +' + (ms / 1000) + 's: held=' + held + ' au.paused=' + au.paused + ' punto=' + pos.toFixed(1)); }, ms); }); if (/Android/i.test(navigator.userAgent)) setTimeout(function () { if (false /* v115: v110 spento */ && held && !stopped && au.loop && au.src === silURL && !au.paused) { au.pause(); logEv('v110 pausa dopo silenzio'); if (/Android/i.test(navigator.userAgent)) try { var md = navigator.mediaSession.metadata; if (md) { navigator.mediaSession.metadata = new MediaMetadata({ title: md.title, artist: md.artist, album: md.album, artwork: md.artwork }); logEv('v111 metadata riscritta'); } else logEv('v111 metadata assente'); } catch (x) { logEv('v111 errore: ' + x.name); } } }, 1000); }, /* v95 un solo lettore */
       resume: function () {
         held = false; chk = 3; lastT = Date.now();
         if (curItem) { if (curItem.parked) { curItem.parked = false; if (g === gen) show(curItem.i); } var at = pos; au.loop = false; if (!(/Android/i.test(navigator.userAgent) && au.src === curItem.url)) au.src = curItem.url; var r = au.play(); if (r && r.then) r.then(function () { logEv('v97 ripresa: play accettato, frase da capo (pausa a ' + at.toFixed(1) + ')'); if (/Android/i.test(navigator.userAgent)) try { var md = navigator.mediaSession.metadata; if (md) { navigator.mediaSession.metadata = new MediaMetadata({ title: md.title, artist: md.artist, album: md.album, artwork: md.artwork }); logEv('v111 metadata riscritta'); } else logEv('v111 metadata assente'); } catch (x) { logEv('v111 errore: ' + x.name); } }, function (e) { logEv('ripresa fallita: ' + e.name); }); var ci = curItem; setTimeout(function () { if (stopped || held || curItem !== ci) return; var t0 = au.currentTime; logEv('v99 +3s ripresa: t=' + t0.toFixed(1) + ' rs=' + au.readyState + ' paused=' + au.paused); if (t0 < 0.1 && !au.ended) { logEv('v99 t=0: riassegno sorgente e rifaccio play'); au.loop = false; au.src = ci.url; var r2 = au.play(); if (r2 && r2.then) r2.then(function () { logEv('v99 secondo play accettato'); }, function (e) { logEv('v99 secondo play rifiutato: ' + e.name); }); } }, 3000); } /* v95 v99 */
         else if (done && !q.length) { if (g === gen) pause(); }
+        else if (/Android/i.test(navigator.userAgent) && q.length) { waiting = false; toast(''); logEv('v117 resume: frase in coda, parto'); next(); }
+        else if (/Android/i.test(navigator.userAgent) && au.src === silURL) { au.loop = true; var s2 = au.play(); logEv('v117 resume: frase non pronta, rifaccio play del silenzio'); if (s2 && s2.catch) s2.catch(function (e) { logEv('v117 silenzio rifiutato: ' + e.name); }); }
         else maybeStart();
       },
       stop: function (jump) {
@@ -1789,7 +1791,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-set').appendChild(d);
     }
-    d.textContent = 'Eventi (v116): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v117): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
