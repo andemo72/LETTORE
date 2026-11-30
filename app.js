@@ -1385,7 +1385,7 @@
   var keepAu = null, awayTimer = null, awayStopped = false, AWAY_MIN = 20;
   // 1 secondo di silenzio vero, in loop: fa considerare l'app "in riproduzione" (notifica con i comandi, niente sospensione)
   function makeSilentUrl() {
-    var rate = 8000, n = (IS_ANDROID ? rate * 10 : rate), buf = new ArrayBuffer(44 + n), v = new DataView(buf), k;
+    var rate = (IS_ANDROID ? 22050 : 8000), n = (IS_ANDROID ? rate * 10 : rate), /* v122 */ buf = new ArrayBuffer(44 + n), v = new DataView(buf), k;
     function w(o, str) { for (k = 0; k < str.length; k++) v.setUint8(o + k, str.charCodeAt(k)); }
     w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVE'); w(12, 'fmt ');
     v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
@@ -1398,7 +1398,7 @@
     if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) return; /* v66b prova iOS */
     try {
       if (!keepAu) { keepAu = new Audio(makeSilentUrl()); keepAu.loop = true; }
-      var pr = keepAu.play(); if (pr && pr.then) pr.then(function () { logEv('v121 silenzio-loop: play accettato'); }, function (e) { logEv('v121 silenzio-loop: rifiutato ' + (e && e.name)); }); setTimeout(function () { try { logEv('v121 silenzio-loop +500ms: paused=' + keepAu.paused + ' t=' + keepAu.currentTime.toFixed(1)); } catch (e2) {} }, 500); /* v121 log */
+      var pr = keepAu.play(); if (pr && pr.then) pr.then(function () { logEv('v121 silenzio-loop: play accettato' + (IS_ANDROID ? ' v122 hz=22050' : '')); }, function (e) { logEv('v121 silenzio-loop: rifiutato ' + (e && e.name)); }); setTimeout(function () { try { logEv('v121 silenzio-loop +500ms: paused=' + keepAu.paused + ' t=' + keepAu.currentTime.toFixed(1)); } catch (e2) {} }, 500); /* v121 log */
     } catch (e) {}
   }
   function stopKeep() { if (keepAu) { try { if (!keepAu.paused) logEv('v121 silenzio-loop: fermato'); keepAu.pause(); } catch (e) {} } }
@@ -1791,7 +1791,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-set').appendChild(d);
     }
-    d.textContent = 'Eventi (v121): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v122): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
