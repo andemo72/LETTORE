@@ -1763,8 +1763,8 @@
         else if (done && !q.length) { if (g === gen) pause(); }
         else maybeStart();
       },
-      stop: function () {
-        stopped = true; clearInterval(wd); au.onended = null; au.loop = false; au.onloadedmetadata = null; au.pause(); URL.revokeObjectURL(silURL);
+      stop: function (jump) {
+        stopped = true; clearInterval(wd); au.onended = null; au.loop = false; au.onloadedmetadata = null; if (jump && /Android/i.test(navigator.userAgent)) logEv("v113 salto senza pausa"); else au.pause(); URL.revokeObjectURL(silURL);
         if (waiting) toast('');
         q.forEach(function (it) { URL.revokeObjectURL(it.url); }); q = [];
         if (curItem) { URL.revokeObjectURL(curItem.url); curItem = null; }
@@ -1772,7 +1772,7 @@
     };
   }
 
-  function piperStop() { if (pSink) { pSink.stop(); pSink = null; } }
+  function piperStop(jump) { if (pSink) { pSink.stop(jump); pSink = null; } } /* v113 */
 
   // misura di quanto è veloce la voce rispetto al parlato (mostrata in fondo alle impostazioni)
   var diag = { gen: 0, aud: 0 };
@@ -1783,7 +1783,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-set').appendChild(d);
     }
-    d.textContent = 'Eventi (v112): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v113): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
@@ -1906,7 +1906,7 @@
     show(i);
     var g = ++gen;
     window.speechSynthesis.cancel();
-    piperStop(); stopKeep();
+    piperStop(true); stopKeep();
     diag.gen = 0; diag.aud = 0; window.v104t = Date.now(); logEv('v98 piperSpeak frase ' + i + ' gen=' + g + (/Android/i.test(navigator.userAgent) ? ' hidden=' + document.hidden : '')); /* v104 */
     var sink = makeSink(g);          // va creato subito, dentro il tocco dell'utente
     pSink = sink;
