@@ -1791,7 +1791,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-set').appendChild(d);
     }
-    d.textContent = 'Eventi (v118): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v119): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
@@ -1919,6 +1919,7 @@
     var sink = makeSink(g);          // va creato subito, dentro il tocco dell'utente
     pSink = sink;
     requestWake();
+    if (/Android/i.test(navigator.userAgent)) [0, 500, 2000].forEach(function (ms) { setTimeout(function () { if (g !== gen) return; try { var ms2 = navigator.mediaSession; logEv('v119 +' + ms + 'ms: state=' + ms2.playbackState + ' meta=' + (ms2.metadata ? 'si' : 'no') + ' paused=' + pAudio.paused + ' rs=' + pAudio.readyState + ' t=' + pAudio.currentTime.toFixed(1)); } catch (x) { logEv('v119 errore: ' + x.name); } }, ms); }); /* v119 diagnostica */
     if ('mediaSession' in navigator && window.MediaMetadata) {
       try { var md118 = navigator.mediaSession.metadata; var tt118 = book ? book.title : 'Lettura'; if (/Android/i.test(navigator.userAgent) && md118 && md118.title === tt118 && md118.artist === 'DEMOreader') { logEv('v118 metadata invariati'); } else navigator.mediaSession.metadata = new MediaMetadata({ title: tt118, artist: 'DEMOreader' }); } catch (e) {}
     }
