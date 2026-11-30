@@ -1792,7 +1792,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-set').appendChild(d);
     }
-    d.textContent = 'Eventi (v125): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v126): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
@@ -1801,12 +1801,12 @@
   (function () { if (!IS_ANDROID || !window.PiperEngine) return; ['phonemize', 'run'].forEach(function (n) { var o = PiperEngine[n]; if (typeof o !== 'function') return; PiperEngine[n] = function () { var t = Date.now(), p = wPend++; if (p > 0) logEv('v124 ' + n + ' inviato, in coda davanti: ' + p + ' +' + (t - window.v104t) + 'ms'); return o.apply(PiperEngine, arguments).then(function (r) { wPend--; var d = Date.now() - t; if (d > 1500) logEv('v124 ' + n + ' finito dopo ' + d + 'ms (davanti erano ' + p + ')'); return r; }, function (e) { wPend--; throw e; }); }; }); })();
   function piperLoop(st, sink, g, start) {
     var esp = (st.cfg.espeak && st.cfg.espeak.voice) || 'it';
-    var preDone = false; /* v123 */
+    var preDone = false, preAt = start - 1, preN = 0; /* v126 */
     function prePrev() {
-      preDone = true;
-      var p = start - 1; while (p > 0 && !spokenText(p)) p--;
+      var p = preAt; while (p > 0 && !spokenText(p)) p--;
+      preAt = p - 1; preN++; if (preN >= 3 || p <= 0) preDone = true;
       var t = spokenText(p), ck = pKey + '|' + cfg.rate + '|' + t, t0 = Date.now();
-      if (!t || vMem.has(ck)) return Promise.resolve();
+      if (!t || vMem.has(ck)) { logEv('v126 indietro frase ' + p + ' gia pronta'); return Promise.resolve(); }
       return PiperEngine.phonemize(pieces(t), esp).then(function (all) {
         var parts = [], rate = 22050, ch = Promise.resolve();
         all.forEach(function (ids) {
@@ -1820,7 +1820,7 @@
           for (x = 0; x < parts.length; x++) { pcm.set(parts[x], o); o += parts[x].length + gap; }
           if (peakOf(pcm) >= 0.01 && peakOf(pcm) <= 50) {
             vMem.set(ck, { pcm: pcm, rate: rate }); if (vMem.size > 30) vMem.delete(vMem.keys().next().value);
-            logEv('v123 precedente pronta +' + (Date.now() - t0) + 'ms hidden=' + document.hidden);
+            logEv('v126 indietro frase ' + p + ' lettere ' + t.length + ' +' + (Date.now() - t0) + 'ms hidden=' + document.hidden);
           }
         });
       }).catch(function () { logEv('v123 precedente non riuscita'); });
