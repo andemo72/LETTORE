@@ -592,7 +592,25 @@
     dbAll('books').then(function (books) {
       books.sort(function (a, b) { return (b.last || 0) - (a.last || 0); });
       if (curPage === undefined || curPage === 'In lettura') { books = books.filter(function (x) { return x.reading === true; }); }
-      if (curPage === 'Lista testi') { books = books.filter(function (x) { return !x.folder; }); }
+      if (curPage === 'Lista testi') { books = books.filter(function (x) { return !x.folder && !x.fav; }); } /* v135 comune */
+      if (curPage === 'Preferiti') { books = books.filter(function (x) { return x.fav === true; }); } /* v135 comune */
+      var setFav = function (b, on) { /* v135 comune */
+        dbGet('books', b.id).then(function (x) {
+          if (!x) return;
+          if (on) x.fav = true; else delete x.fav;
+          return dbPut('books', x);
+        }).then(renderList);
+      };
+      var blockWin = function () { /* v135 comune */
+        var ov = document.createElement('div'); ov.id = 'rcov';
+        var bx = document.createElement('div'); bx.id = 'rcbox';
+        var h = document.createElement('h3'); h.textContent = 'Documento non leggibile da Preferiti perch\u00E9 gi\u00E0 In lettura'; bx.appendChild(h);
+        var x = document.createElement('button'); x.textContent = 'OK';
+        function close() { if (ov.parentNode) ov.parentNode.removeChild(ov); }
+        x.onclick = close; bx.appendChild(x); ov.appendChild(bx);
+        ov.onclick = function (e) { if (e.target === ov) close(); };
+        document.body.appendChild(ov);
+      };
       var listWin = function (b) {
         var ov = document.createElement('div'); ov.id = 'rcov';
         var bx = document.createElement('div'); bx.id = 'rcbox';
@@ -627,6 +645,7 @@
           bx.appendChild(x);
         }
         if (b.reading !== true) add('Metti in lettura', function () { b.reading = true; dbPut('books', b).then(renderList); });
+        add(b.fav ? 'Togli dai preferiti' : 'Aggiungi ai preferiti', function () { setFav(b, !b.fav); }); /* v135 comune */
         add('Togli dalla raccolta', function () { delete b.folder; dbPut('books', b).then(renderList); });
         add('Rinomina', function () { renameBook(b); });
         add('Elimina', function () {
@@ -754,7 +773,7 @@
       box.innerHTML = '';
       rows = {};
       if (!books.length) {
-        box.innerHTML = (curPage === undefined || curPage === 'In lettura') ? '<div class="empty"><b>Nessun file in lettura/ascolto.</b><br>Aggiungi file da Lista testi o da una Raccolta.</div>' : (curPage === 'Lista testi') ? '<div class="empty"><b>Nessun file in lista.</b><br>Tocca <b>+Aggiungi</b> per caricare un file dal tuo smartphone o tocca <b>Articolo</b> per caricare dal web inserendo un link o copiando il testo.</div>' : '<div class="empty"><b>Nessun libro ancora.</b><br>Tocca <b>+ Aggiungi</b> per caricare un PDF, EPUB, Word o TXT dall\'app File del tuo iPhone.</div>';
+        box.innerHTML = (curPage === 'Preferiti') ? '<div class="empty"><b>Nessun preferito.</b><br>Tocca la \u2606 su un file per aggiungerlo.</div>' : (curPage === undefined || curPage === 'In lettura') ? '<div class="empty"><b>Nessun file in lettura/ascolto.</b><br>Aggiungi file da Lista testi o da una Raccolta.</div>' : (curPage === 'Lista testi') ? '<div class="empty"><b>Nessun file in lista.</b><br>Tocca <b>+Aggiungi</b> per caricare un file dal tuo smartphone o tocca <b>Articolo</b> per caricare dal web inserendo un link o copiando il testo.</div>' : '<div class="empty"><b>Nessun libro ancora.</b><br>Tocca <b>+ Aggiungi</b> per caricare un PDF, EPUB, Word o TXT dall\'app File del tuo iPhone.</div>';
         if (selMode) selExit(false);
         return;
       }
@@ -881,8 +900,11 @@
         t.appendChild(bt); t.appendChild(sm); t.appendChild(bar);
         var act = document.createElement('div'); act.className = 'act';
         var fav = document.createElement('button'); fav.className = 'fav'; fav.textContent = '\u2606'; fav.setAttribute('aria-label', 'Preferito');
+        if (b.fav) { fav.textContent = '\u2605'; fav.className = 'fav on'; } /* v135 comune */
+        fav.onclick = function (e) { e.stopPropagation(); var om = document.getElementById('bkmenu'); if (om) om.parentNode.removeChild(om); setFav(b, !b.fav); };
         var mnu = document.createElement('button'); mnu.className = 'mnu'; mnu.textContent = '\u22EE'; mnu.setAttribute('aria-label', 'Menu');
-        act.appendChild(fav); act.appendChild(mnu);
+        if (curPage !== 'Lista testi') act.appendChild(fav); /* v135 comune */
+        act.appendChild(mnu);
         var w = document.createElement('div'); w.className = 'bw'; w.appendChild(t); w.appendChild(act);
         var chk = document.createElement('span'); chk.className = 'chkc';
         d.appendChild(w); d.appendChild(chk);
@@ -894,15 +916,18 @@
           var m = document.createElement('div'); m.id = 'bkmenu'; m._for = mnu;
           var i1 = document.createElement('button'); i1.textContent = '\uD83D\uDDD1 Sposta nel cestino';
           var i2 = document.createElement('button'); i2.textContent = '\uD83D\uDCDA Raccolta';
-          if (curPage === 'Raccolte' || curPage === 'Lista testi' || curPage === 'In lettura') {
+          if (curPage === 'Raccolte' || curPage === 'Lista testi' || curPage === 'In lettura' || curPage === 'Preferiti') {
             var addRc = function (label, fn) {
               var x = document.createElement('button'); x.textContent = label;
               x.onclick = function () { closeM(); fn(); };
               m.appendChild(x);
             };
+            if (curPage === 'Preferiti' && b.reading !== true) addRc('Leggi', function () { openBook(b.id); }); /* v135 comune */
             if ((curPage === 'Raccolte' || curPage === 'Lista testi') && b.reading !== true) addRc('Metti in lettura', function () { b.reading = true; dbPut('books', b).then(renderList); });
+            if (curPage === 'Preferiti' && !b.folder) addRc('Aggiungi ad una raccolta', function () { openRaccolta(b, true); });
+            if (curPage !== 'Lista testi') addRc(b.fav ? 'Togli dai preferiti' : 'Aggiungi ai preferiti', function () { setFav(b, !b.fav); });
             if (curPage === 'Raccolte') addRc('Togli dalla raccolta', function () { delete b.folder; dbPut('books', b).then(renderList); });
-            if (curPage === 'Raccolte' || !b.folder) addRc(curPage === 'Raccolte' ? 'Sposta' : 'Inserisci in una raccolta', function () { openRaccolta(b, true); });
+            if (curPage === 'Raccolte' || (curPage !== 'Preferiti' && !b.folder)) addRc(curPage === 'Raccolte' ? 'Sposta' : 'Inserisci in una raccolta', function () { openRaccolta(b, true); });
             if (curPage === 'In lettura') addRc('Togli dalla lettura', function () { delete b.reading; dbPut('books', b).then(renderList); });
             addRc('Rinomina', function () { renameBook(b); });
             addRc('Elimina', function () {
@@ -933,7 +958,7 @@
         d.onclick = function (e) {
           if (longFired) { longFired = false; return; }
           if (selMode) { selToggle(String(b.id)); return; }
-          if (t.contains(e.target)) { if (curPage === 'Raccolte') bookWin(b); else if (curPage === 'Lista testi') listWin(b); else openBook(b.id); }
+          if (t.contains(e.target)) { if (curPage === 'Raccolte') bookWin(b); else if (curPage === 'Lista testi') listWin(b); else if (curPage === 'Preferiti' && b.reading === true) blockWin(); else openBook(b.id); }
         };
         // pressione lunga: entra nella selezione
         var timer = null, x0 = 0, y0 = 0;
@@ -1904,7 +1929,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-set').appendChild(d);
     }
-    d.textContent = 'Eventi (v134): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v135): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
@@ -2319,7 +2344,7 @@
     e.stopPropagation();
     if (pgMenu) { closePgMenu(); return; }
     pgMenu = document.createElement('div'); pgMenu.id = 'pgmenu';
-    ['\uD83D\uDCDA Raccolte', '\uD83D\uDCD6 In lettura', '\uD83D\uDCCB Lista testi'].forEach(function (t) {
+    ['\uD83D\uDCDA Raccolte', '\uD83C\uDF1F Preferiti', '\uD83D\uDCD6 In lettura', '\uD83D\uDCCB Lista testi'].forEach(function (t) {
       var x = document.createElement('button'); x.textContent = t;
       x.onclick = function () { goPage(t.slice(3)); };
       pgMenu.appendChild(x);
