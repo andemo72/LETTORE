@@ -605,6 +605,7 @@
         }
         if (b.reading !== true) add('Metti in lettura', function () { b.reading = true; dbPut('books', b).then(renderList); });
         add('Inserisci in una raccolta', function () { openRaccolta(b); });
+        add('Rinomina', function () { renameBook(b); });
         add('Elimina', function () {
           if (confirm('Eliminare "' + b.title + '" per sempre?')) {
             Promise.all([dbDel('books', b.id), dbDel('texts', b.id)]).then(renderList);
@@ -627,7 +628,8 @@
         }
         if (b.reading !== true) add('Metti in lettura', function () { b.reading = true; dbPut('books', b).then(renderList); });
         add('Togli dalla raccolta', function () { delete b.folder; dbPut('books', b).then(renderList); });
-        add('Elimina definitivamente', function () {
+        add('Rinomina', function () { renameBook(b); });
+        add('Elimina', function () {
           if (confirm('Eliminare "' + b.title + '" per sempre?')) {
             Promise.all([dbDel('books', b.id), dbDel('texts', b.id)]).then(renderList);
           }
@@ -673,6 +675,33 @@
         box.innerHTML = (curPage === undefined || curPage === 'In lettura') ? '<div class="empty"><b>Nessun file in lettura/ascolto.</b><br>Aggiungi file da Lista testi o da una Raccolta.</div>' : (curPage === 'Lista testi') ? '<div class="empty"><b>Nessun file in lista.</b><br>Tocca <b>+Aggiungi</b> per caricare un file dal tuo smartphone o tocca <b>Articolo</b> per caricare dal web inserendo un link o copiando il testo.</div>' : '<div class="empty"><b>Nessun libro ancora.</b><br>Tocca <b>+ Aggiungi</b> per caricare un PDF, EPUB, Word o TXT dall\'app File del tuo iPhone.</div>';
         if (selMode) selExit(false);
         return;
+      }
+      function renameBook(b) {
+        var ov = document.createElement('div'); ov.id = 'rcov';
+        var bx = document.createElement('div'); bx.id = 'rcbox';
+        var h = document.createElement('h3'); h.textContent = 'RINOMINA';
+        var inp = document.createElement('input'); inp.type = 'text'; inp.value = b.title;
+        var ft = document.createElement('div'); ft.className = 'rcfoot';
+        function close() { if (ov.parentNode) ov.parentNode.removeChild(ov); }
+        function btn(text, fn) {
+          var x = document.createElement('button'); x.textContent = text;
+          x.className = 'lnk'; x.onclick = fn; ft.appendChild(x);
+        }
+        btn('Annulla', close);
+        btn('OK', function () {
+          var name = inp.value.trim();
+          if (!name) { inp.focus(); return; }
+          close();
+          if (name === b.title) return;
+          dbGet('books', b.id).then(function (x) {
+            if (!x) return;
+            x.title = name;
+            return dbPut('books', x);
+          }).then(renderList);
+        });
+        bx.appendChild(h); bx.appendChild(inp); bx.appendChild(ft);
+        ov.appendChild(bx); document.body.appendChild(ov);
+        inp.focus();
       }
       function openRaccolta(b, direct) {
         var ov = null;
@@ -793,6 +822,7 @@
             if (curPage === 'Raccolte') addRc('Togli dalla raccolta', function () { delete b.folder; dbPut('books', b).then(renderList); });
             if (curPage === 'Raccolte' || !b.folder) addRc(curPage === 'Raccolte' ? 'Sposta' : 'Inserisci in una raccolta', function () { openRaccolta(b, true); });
             if (curPage === 'In lettura') addRc('Togli dalla lettura', function () { delete b.reading; dbPut('books', b).then(renderList); });
+            addRc('Rinomina', function () { renameBook(b); });
             addRc('Elimina', function () {
               if (confirm('Eliminare "' + b.title + '" per sempre?')) {
                 Promise.all([dbDel('books', b.id), dbDel('texts', b.id)]).then(renderList);
@@ -1792,7 +1822,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-set').appendChild(d);
     }
-    d.textContent = 'Eventi (v129): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v130): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
