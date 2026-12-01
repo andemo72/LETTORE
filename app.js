@@ -645,6 +645,64 @@
           if (x.folder) { if (!cnt[x.folder]) { cnt[x.folder] = 0; names.push(x.folder); } cnt[x.folder]++; }
         });
         names.sort();
+        /* v131 comune: menu cartelle */
+        var renameFolder = function (n) {
+          var ov = document.createElement('div'); ov.id = 'rcov';
+          var bx = document.createElement('div'); bx.id = 'rcbox';
+          var h = document.createElement('h3'); h.textContent = 'RINOMINA';
+          var inp = document.createElement('input'); inp.type = 'text'; inp.value = n;
+          var ft = document.createElement('div'); ft.className = 'rcfoot';
+          function close() { if (ov.parentNode) ov.parentNode.removeChild(ov); }
+          function btn(text, fn) {
+            var x = document.createElement('button'); x.textContent = text;
+            x.className = 'lnk'; x.onclick = fn; ft.appendChild(x);
+          }
+          btn('Annulla', close);
+          btn('OK', function () {
+            var name = inp.value.trim();
+            if (!name) { inp.focus(); return; }
+            close();
+            if (name === n) return;
+            if (cnt[name]) { alert('Esiste già una cartella con questo nome.'); return; }
+            dbAll('books').then(function (bs) {
+              return Promise.all(bs.filter(function (x) { return x.folder === n; }).map(function (x) { x.folder = name; return dbPut('books', x); }));
+            }).then(renderList);
+          });
+          bx.appendChild(h); bx.appendChild(inp); bx.appendChild(ft);
+          ov.appendChild(bx); document.body.appendChild(ov);
+          inp.focus();
+        };
+        var deleteFolder = function (n) {
+          var k = cnt[n] || 0;
+          if (!confirm('La cartella "' + n + '" contiene ' + k + (k === 1 ? ' documento' : ' documenti') + '. Verranno eliminati definitivamente, anche da Preferiti e In lettura. Per tenerne qualcuno, toglilo prima dalla cartella.')) return;
+          dbAll('books').then(function (bs) {
+            var jobs = [];
+            bs.forEach(function (x) { if (x.folder === n) { jobs.push(dbDel('books', x.id)); jobs.push(dbDel('texts', x.id)); } });
+            return Promise.all(jobs);
+          }).then(renderList);
+        };
+        var folderItems = function (n) {
+          return [
+            ['Apri', function () { curFolder = n; pgTitle.textContent = '\u2190 Raccolte \u00B7 ' + n; renderList(); }],
+            ['Rinomina', function () { renameFolder(n); }],
+            ['Elimina la cartella', function () { deleteFolder(n); }],
+            ['Annulla', function () {}]
+          ];
+        };
+        var folderWin = function (n) {
+          var ov = document.createElement('div'); ov.id = 'rcov';
+          var bx = document.createElement('div'); bx.id = 'rcbox';
+          var h = document.createElement('h3'); h.textContent = n; bx.appendChild(h);
+          function close() { if (ov.parentNode) ov.parentNode.removeChild(ov); }
+          folderItems(n).forEach(function (it) {
+            var x = document.createElement('button'); x.textContent = it[0];
+            x.onclick = function () { close(); it[1](); };
+            bx.appendChild(x);
+          });
+          ov.appendChild(bx);
+          ov.onclick = function (e) { if (e.target === ov) close(); };
+          document.body.appendChild(ov);
+        };
         if (curFolder && !cnt[curFolder]) { curFolder = null; pgTitle.textContent = 'Raccolte'; }
         if (!curFolder) {
           var fbox = $('list'); fbox.innerHTML = ''; rows = {};
@@ -660,8 +718,32 @@
             var fs = document.createElement('small'); fs.textContent = cnt[n] + (cnt[n] === 1 ? ' libro' : ' libri') + ' \u203A';
             ft.appendChild(fb); ft.appendChild(fs);
             var fw = document.createElement('div'); fw.className = 'bw'; fw.appendChild(ft);
+            var fact = document.createElement('div'); fact.className = 'act';
+            var mnuF = document.createElement('button'); mnuF.className = 'mnu'; mnuF.textContent = '\u22EE'; mnuF.setAttribute('aria-label', 'Menu');
+            fact.appendChild(mnuF); fw.appendChild(fact);
             fd.appendChild(fw);
-            fd.onclick = function () { curFolder = n; pgTitle.textContent = '\u2190 Raccolte \u00B7 ' + n; renderList(); };
+            fd.onclick = function () { folderWin(n); };
+            mnuF.onclick = function (e) {
+              e.stopPropagation();
+              var old = document.getElementById('bkmenu');
+              if (old) { old.parentNode.removeChild(old); if (old._for === mnuF) return; }
+              var m = document.createElement('div'); m.id = 'bkmenu'; m._for = mnuF;
+              function closeM() {
+                if (m.parentNode) m.parentNode.removeChild(m);
+                document.removeEventListener('click', closeM);
+              }
+              folderItems(n).forEach(function (it) {
+                var x = document.createElement('button'); x.textContent = it[0];
+                x.onclick = function () { closeM(); it[1](); };
+                m.appendChild(x);
+              });
+              document.body.appendChild(m);
+              var r = mnuF.getBoundingClientRect();
+              m.style.right = (window.innerWidth - r.right) + 'px';
+              m.style.top = (r.bottom + 4) + 'px';
+              if (r.bottom + 4 + m.offsetHeight > window.innerHeight) m.style.top = Math.max(4, r.top - 4 - m.offsetHeight) + 'px';
+              document.addEventListener('click', closeM);
+            };
             fbox.appendChild(fd);
           });
           return;
@@ -1822,7 +1904,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-set').appendChild(d);
     }
-    d.textContent = 'Eventi (v130): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v131): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
