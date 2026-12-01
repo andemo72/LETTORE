@@ -1792,7 +1792,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-set').appendChild(d);
     }
-    d.textContent = 'Eventi (v128): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v129): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
@@ -1970,8 +1970,8 @@
       if (!playing) resumeOrSpeak(); else if (pSink) { softPause(); return; } /* v93 */ armAway();
     });
     setAct('pause', function () { logEv('banner: PAUSA (playing=' + playing + ')'); if (mp3Au) mp3Au.pause(); else if (!playing && pSink && pHold) { resumeOrSpeak(); armAway(); } else softPause(); }); /* v92 */
-    setAct('nexttrack', m ? null : function () { logEv('banner: AVANTI (playing=' + playing + ')'); $('next').onclick(); armAway(); });
-    setAct('previoustrack', m ? null : function () { logEv('banner: INDIETRO (playing=' + playing + ')'); $('prev').onclick(); armAway(); });
+    setAct('nexttrack', m ? (IS_ANDROID ? function () { logEv('v129 banner MP3: AVANTI'); $('mp3-fwd').onclick(); } : null) : function () { logEv('banner: AVANTI (playing=' + playing + ')'); $('next').onclick(); armAway(); });
+    setAct('previoustrack', m ? (IS_ANDROID ? function () { logEv('v129 banner MP3: INDIETRO'); $('mp3-back').onclick(); } : null) : function () { logEv('banner: INDIETRO (playing=' + playing + ')'); $('prev').onclick(); armAway(); });
     setAct('seekbackward', m ? function () { $('mp3-back').onclick(); } : null);
     setAct('seekforward', m ? function () { $('mp3-fwd').onclick(); } : null);
   }
