@@ -1676,7 +1676,7 @@
   $('gp').onkeydown = function (e) { if (e.key === 'Enter') gotoNumber(); };
 
   // ---------- Sfondo e dimensione del testo ----------
-  var THEMES = { dark: '#14161a', white: '#ffffff', gray: '#e3e3df', sepia: '#f4ecd8' };
+  var THEMES = { dark: '#14161a', white: '#ffffff', gray: '#e3e3df', sepia: '#f4ecd8', celeste: '#dff0fb' }; /* v139 comune: tema Celeste */
   function applyTheme(t) {
     if (!THEMES[t]) t = 'dark';
     cfg.theme = t;
@@ -1920,7 +1920,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-set').appendChild(d);
     }
-    d.textContent = 'Eventi (v138): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v139): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
