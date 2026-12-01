@@ -605,9 +605,9 @@
         var ov = document.createElement('div'); ov.id = 'rcov';
         var bx = document.createElement('div'); bx.id = 'rcbox';
         var h = document.createElement('h3'); h.textContent = 'Documento non leggibile da Preferiti perch\u00E9 gi\u00E0 In lettura'; bx.appendChild(h);
-        var x = document.createElement('button'); x.textContent = 'OK';
+        var x = document.createElement('button'); x.textContent = 'OK'; x.className = 'lnk'; /* v136 comune */
         function close() { if (ov.parentNode) ov.parentNode.removeChild(ov); }
-        x.onclick = close; bx.appendChild(x); ov.appendChild(bx);
+        x.onclick = close; var ft = document.createElement('div'); ft.className = 'rcfoot'; ft.style.justifyContent = 'center'; ft.appendChild(x); bx.appendChild(ft); ov.appendChild(bx);
         ov.onclick = function (e) { if (e.target === ov) close(); };
         document.body.appendChild(ov);
       };
@@ -1929,7 +1929,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-set').appendChild(d);
     }
-    d.textContent = 'Eventi (v135): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v136): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
