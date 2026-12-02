@@ -156,6 +156,19 @@
     }
     return out;
   }
+  /* v142 copertina: foto in piccolo della pagina 1 del PDF (comune) */
+  var coverTmp = null;
+  function coverOf(pdf) {
+    return pdf.getPage(1).then(function (p) {
+      var v0 = p.getViewport({ scale: 1 });
+      var v = p.getViewport({ scale: 120 / v0.width });
+      var cv = document.createElement('canvas');
+      cv.width = Math.round(v.width); cv.height = Math.round(v.height);
+      var cx = cv.getContext('2d');
+      cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, cv.width, cv.height);
+      return p.render({ canvasContext: cx, viewport: v }).promise.then(function () { return cv.toDataURL('image/jpeg', 0.7); });
+    }).catch(function () { return null; });
+  }
   function readPdf(file, onProgress) {
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js';
     return file.arrayBuffer().then(function (buf) {
@@ -174,7 +187,7 @@
             return page(n + 1);
           });
       }
-      return page(1);
+      return coverOf(pdf).then(function (c) { coverTmp = c; return page(1); });
     });
   }
 
@@ -240,7 +253,7 @@
           marks: [], added: Date.now(), last: Date.now() });
       });
     }
-    if (ext === 'pdf') { kind = 'pdf'; p = readPdf(file, setStatus); }
+    if (ext === 'pdf') { kind = 'pdf'; coverTmp = null; p = readPdf(file, setStatus); }
     else if (ext === 'docx') p = readDocx(file).then(one);
     else if (ext === 'epub') { kind = 'epub'; p = readEpub(file, function (t) { title = t; }); }
     else if (ext === 'html' || ext === 'htm') p = file.text().then(readHtmlString).then(one);
@@ -262,7 +275,7 @@
       var id = 'b' + Date.now() + Math.floor(Math.random() * 1000);
       var total = splitSentences(text).length;
       return dbPut('texts', { id: id, text: text }).then(function () {
-        return dbPut('books', { id: id, title: title, pos: 0, total: total, kind: kind,
+        return dbPut('books', { id: id, title: title, pos: 0, total: total, kind: kind, cover: (kind === 'pdf' ? coverTmp : null),
           marks: marks, added: Date.now(), last: Date.now() });
       });
     });
@@ -898,6 +911,7 @@
         act.appendChild(mnu);
         var w = document.createElement('div'); w.className = 'bw'; w.appendChild(t); w.appendChild(act);
         var chk = document.createElement('span'); chk.className = 'chkc';
+        if (b.cover) { var cvi = document.createElement('img'); cvi.className = 'cv'; cvi.src = b.cover; cvi.alt = ''; d.appendChild(cvi); } /* v142 comune */
         d.appendChild(w); d.appendChild(chk);
         rows[String(b.id)] = { id: b.id, title: b.title, d: d, c: chk };
         mnu.onclick = function (e) {
@@ -1920,7 +1934,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-set').appendChild(d);
     }
-    d.textContent = 'Eventi (v141): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v142): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
