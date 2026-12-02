@@ -165,13 +165,13 @@ html:not(.android) .book .act button.mnu{color:inherit;font-size:22px;font-weigh
 #selbar .r2 button{flex:1;font-weight:600}
 #sel-del{background:#e5534b;color:#fff;border:none}
 #sel-del:disabled{opacity:.4}
-/* v140 targhetta di pagina colorata (--pg tinta, --pgl riga) */
-:root{--pg:#16302f;--pgl:#2a5a55}
-[data-theme=white]{--pg:#dbe8dc;--pgl:#a9c5ae}
-[data-theme=gray]{--pg:#d3e0ea;--pgl:#9db8cc}
-[data-theme=sepia]{--pg:#e3e5c4;--pgl:#b9bd86}
-[data-theme=celeste]{--pg:#e6e0f5;--pgl:#b9a9e0}
-#pgtitle{padding:8px 16px;font-size:15px;font-weight:700;border-bottom:1px solid var(--pgl,var(--line));background:var(--pg,var(--bg))}
+/* v141 targhetta di pagina: tinta piena (--pg), riga (--pgl), testo (--pgt) */
+:root{--pg:#b5541c;--pgl:#8a3f12;--pgt:#fff8ea}
+[data-theme=white]{--pg:#b5541c;--pgl:#8a3f12;--pgt:#fff8ea}
+[data-theme=gray]{--pg:#3f5f7a;--pgl:#2c4659;--pgt:#fff8ea}
+[data-theme=sepia]{--pg:#5b6b2e;--pgl:#434f20;--pgt:#fff8ea}
+[data-theme=celeste]{--pg:#1b4b82;--pgl:#123861;--pgt:#fff8ea}
+#pgtitle{padding:8px 16px;font-size:15px;font-weight:700;border-bottom:1px solid var(--pgl,var(--line));background:var(--pg,var(--bg));color:var(--pgt,var(--txt))}
 #v-lib.sel > #pgtitle{display:none}
 #pgmore{margin-left:-20px}
 :root{--mi-pad:5px 14px;--mi-gap:1px}
