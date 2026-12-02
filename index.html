@@ -165,7 +165,13 @@ html:not(.android) .book .act button.mnu{color:inherit;font-size:22px;font-weigh
 #selbar .r2 button{flex:1;font-weight:600}
 #sel-del{background:#e5534b;color:#fff;border:none}
 #sel-del:disabled{opacity:.4}
-#pgtitle{padding:8px 16px;font-size:15px;font-weight:700;border-bottom:1px solid var(--line);background:var(--bg)}
+/* v140 targhetta di pagina colorata (--pg tinta, --pgl riga) */
+:root{--pg:#16302f;--pgl:#2a5a55}
+[data-theme=white]{--pg:#dbe8dc;--pgl:#a9c5ae}
+[data-theme=gray]{--pg:#d3e0ea;--pgl:#9db8cc}
+[data-theme=sepia]{--pg:#e3e5c4;--pgl:#b9bd86}
+[data-theme=celeste]{--pg:#e6e0f5;--pgl:#b9a9e0}
+#pgtitle{padding:8px 16px;font-size:15px;font-weight:700;border-bottom:1px solid var(--pgl,var(--line));background:var(--pg,var(--bg))}
 #v-lib.sel > #pgtitle{display:none}
 #pgmore{margin-left:-20px}
 :root{--mi-pad:5px 14px;--mi-gap:1px}
