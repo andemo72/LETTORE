@@ -1678,9 +1678,11 @@
     }
     function save(a) { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} dzC = null; /* v159 */ }
     function msg(t) { $('dz-msg').textContent = t; }
+    function dzLabel(n) { $('dz-tog').textContent = 'Parole salvate (' + n + ')  ' + ($('dz-list').style.display === 'none' ? '\u25B8' : '\u25BE'); } /* v160 */
     function render() {
       var a = load().slice().sort(function (x, y) { return x.w.localeCompare(y.w); });
       var box = $('dz-list');
+      dzLabel(a.length); /* v160 */
       box.innerHTML = '';
       if (!a.length) { box.textContent = 'Nessuna parola nel dizionario.'; return; }
       a.forEach(function (it) {
@@ -1702,7 +1704,8 @@
         box.appendChild(row);
       });
     }
-    $('dzopen').onclick = function () { msg(''); render(); openSheet('sheet-dz'); };
+    $('dz-tog').onclick = function () { var s = $('dz-list').style; s.display = s.display === 'none' ? 'block' : 'none'; dzLabel(load().length); }; /* v160 */
+    $('dzopen').onclick = function () { msg(''); $('dz-list').style.display = 'none'; render(); openSheet('sheet-dz'); };
     $('dz-x').onclick = closeSheets;
     $('dz-add').onclick = function () {
       var w = nfc($('dz-w').value.trim()).toLowerCase();
@@ -2028,7 +2031,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-gen').appendChild(d); /* v156 */
     }
-    d.textContent = 'Eventi (v159): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v160): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
