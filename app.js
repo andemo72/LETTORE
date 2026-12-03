@@ -1929,14 +1929,28 @@
 
   // misura di quanto è veloce la voce rispetto al parlato (mostrata in fondo alle impostazioni)
   var diag = { gen: 0, aud: 0 };
+  /* v156 log nascosto: si sblocca con 5 tocchi sulla riga Versione (ricordato nel browser) */
+  var diagUnlocked = false; try { diagUnlocked = localStorage.getItem('lettoreDiag') === '1'; } catch (e) {}
+  (function () {
+    var el = $('verfissa'), n = 0, t = 0; if (!el) return;
+    el.addEventListener('click', function () {
+      var now = Date.now(); n = (now - t < 2000) ? n + 1 : 1; t = now;
+      if (n >= 5 && !diagUnlocked) {
+        diagUnlocked = true; try { localStorage.setItem('lettoreDiag', '1'); } catch (e) {}
+        try { showDiag(); } catch (e) {}
+      }
+    });
+    if (diagUnlocked) { try { showDiag(); } catch (e) {} }
+  })();
   function showDiag() {
+    if (!diagUnlocked) return; /* v156 */
     var d = $('diag');
     if (!d) {
       d = document.createElement('div'); d.id = 'diag';
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
-      $('sheet-set').appendChild(d);
+      $('sheet-gen').appendChild(d); /* v156 */
     }
-    d.textContent = 'Eventi (v155): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v156): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
