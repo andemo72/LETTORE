@@ -1642,7 +1642,7 @@
     selPushed = false;
     histPushed = false;
     if (!$('v-read').classList.contains('on')) return;
-    if ($('sheet-pages').classList.contains('open') || $('sheet-set').classList.contains('open')) {
+    if ($('sheet-pages').classList.contains('open') || $('sheet-set').classList.contains('open') || $('sheet-bm').classList.contains('open')) { /* v161 */
       closeSheets();
       try { history.pushState({ r: 1 }, ''); histPushed = true; } catch (e) {}
       return;
@@ -1660,6 +1660,7 @@
     $('sheet-art').classList.remove('open');
     $('sheet-gen').classList.remove('open'); /* v153 */
     $('sheet-dz').classList.remove('open'); /* v158 */
+    $('sheet-bm').classList.remove('open'); /* v161 */
     $('bk').classList.remove('on');
   }
   function openSheet(id) {
@@ -1729,6 +1730,56 @@
     show(0, true);
     $('text').scrollTop = 0;
   };
+
+  // ---------- Segnalibri (v161): campo book.bm = [{i, t}] ----------
+  (function () {
+    function para(i) { var p = Math.max(0, Math.min(i, sents.length - 1)); while (p > 0 && !sents[p].br) p--; return p; }
+    function prev(i) { var s = sents[para(i)], t = ((s && s.t) || '').replace(/\s+/g, ' ').trim(); return t.length > 80 ? t.slice(0, 80) + '\u2026' : t; }
+    function msg(t) { $('bm-msg').textContent = t; }
+    function list() { return (book && Array.isArray(book.bm)) ? book.bm : []; }
+    function render() {
+      var box = $('bm-list'), a = list().slice().sort(function (x, y) { return x.i - y.i; });
+      box.innerHTML = '';
+      if (!a.length) { box.textContent = 'Nessun segnalibro in questo libro.'; return; }
+      a.forEach(function (it) {
+        var row = document.createElement('div');
+        row.style.cssText = 'display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px';
+        var sp = document.createElement('span');
+        sp.style.cssText = 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer';
+        var pc = sents.length ? Math.round(100 * it.i / sents.length) : 0;
+        sp.textContent = pc + '% \u00B7 ' + it.t;
+        sp.onclick = function () {
+          var j = para(it.i);
+          closeSheets();
+          if (playing) speak(j); else show(j, true);
+        };
+        var bt = document.createElement('button');
+        bt.textContent = 'Togli';
+        bt.style.cssText = 'padding:8px 14px';
+        bt.onclick = function () {
+          book.bm = list().filter(function (x) { return x.i !== it.i; });
+          dbPut('books', book);
+          msg('');
+          render();
+        };
+        row.appendChild(sp);
+        row.appendChild(bt);
+        box.appendChild(row);
+      });
+    }
+    $('bmopen').onclick = function () { msg(''); render(); openSheet('sheet-bm'); };
+    $('bm-x').onclick = closeSheets;
+    $('bm-add').onclick = function () {
+      if (!book || !sents.length) return;
+      var a = list().slice();
+      if (a.some(function (x) { return x.i === cur; })) { msg('Qui c\u2019\u00E8 gi\u00E0 un segnalibro.'); return; }
+      a.push({ i: cur, t: prev(cur) });
+      book.bm = a;
+      dbPut('books', book);
+      msg('Segnalibro aggiunto.');
+      render();
+    };
+  })();
 
   // ---------- Pagine ----------
   function goMark(k) {
@@ -2031,7 +2082,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-gen').appendChild(d); /* v156 */
     }
-    d.textContent = 'Eventi (v160): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v161): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
