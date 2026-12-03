@@ -1733,8 +1733,8 @@
 
   // ---------- Segnalibri (v161): campo book.bm = [{i, t}] ----------
   (function () {
-    function para(i) { var p = Math.max(0, Math.min(i, sents.length - 1)); while (p > 0 && !sents[p].br) p--; return p; }
-    function prev(i) { var s = sents[para(i)], t = ((s && s.t) || '').replace(/\s+/g, ' ').trim(); return t.length > 80 ? t.slice(0, 80) + '\u2026' : t; }
+    function at(i) { return Math.max(0, Math.min(i, sents.length - 1)); } /* v162: frase esatta */
+    function prev(i) { var s = sents[at(i)], t = ((s && s.t) || '').replace(/\s+/g, ' ').trim(); return t.length > 80 ? t.slice(0, 80) + '\u2026' : t; }
     function msg(t) { $('bm-msg').textContent = t; }
     function list() { return (book && Array.isArray(book.bm)) ? book.bm : []; }
     function render() {
@@ -1747,9 +1747,9 @@
         var sp = document.createElement('span');
         sp.style.cssText = 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer';
         var pc = sents.length ? Math.round(100 * it.i / sents.length) : 0;
-        sp.textContent = pc + '% \u00B7 ' + it.t;
+        sp.textContent = pc + '% \u00B7 ' + (prev(it.i) || it.t);
         sp.onclick = function () {
-          var j = para(it.i);
+          var j = at(it.i);
           closeSheets();
           if (playing) speak(j); else show(j, true);
         };
@@ -2082,7 +2082,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-gen').appendChild(d); /* v156 */
     }
-    d.textContent = 'Eventi (v161): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v162): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
