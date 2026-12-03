@@ -300,6 +300,11 @@ html:not(.android) .book .act button.mnu{color:inherit;font-size:22px;font-weigh
   <div class="sws" id="sws2"></div>
   <h3>Pronuncia</h3><!-- v158 comune -->
   <button id="dzopen" style="width:100%;padding:12px">Dizionario di pronuncia</button>
+  <h3>Timer</h3><!-- v163 comune: spostato da sheet-set -->
+  <select id="sleep">
+    <option value="0">Nessun timer di spegnimento</option><option value="15">Spegni dopo 15 minuti</option>
+    <option value="30">Spegni dopo 30 minuti</option><option value="60">Spegni dopo 60 minuti</option>
+  </select>
   <div id="verfissa" style="font-size:13px;opacity:.7;text-align:center;margin-top:18px">Versione: 10</div><!-- v154 comune; v155 numero scelto da Andrea -->
 </div>
 
@@ -361,11 +366,6 @@ html:not(.android) .book .act button.mnu{color:inherit;font-size:22px;font-weigh
   <label>Dimensione del testo: <span id="fsv"></span></label>
   <input type="range" id="fs" min="15" max="32" step="1">
 
-  <h3>Timer</h3>
-  <select id="sleep">
-    <option value="0">Nessun timer di spegnimento</option><option value="15">Spegni dopo 15 minuti</option>
-    <option value="30">Spegni dopo 30 minuti</option><option value="60">Spegni dopo 60 minuti</option>
-  </select>
 </div>
 
 <script src="lib/jszip.min.js"></script>
