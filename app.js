@@ -1935,9 +1935,15 @@
     var el = $('verfissa'), n = 0, t = 0; if (!el) return;
     el.addEventListener('click', function () {
       var now = Date.now(); n = (now - t < 2000) ? n + 1 : 1; t = now;
-      if (n >= 5 && !diagUnlocked) {
-        diagUnlocked = true; try { localStorage.setItem('lettoreDiag', '1'); } catch (e) {}
-        try { showDiag(); } catch (e) {}
+      if (n >= 5) { /* v157 5 tocchi: mostra o nasconde il log */
+        n = 0;
+        if (!diagUnlocked) {
+          diagUnlocked = true; try { localStorage.setItem('lettoreDiag', '1'); } catch (e) {}
+          try { showDiag(); } catch (e) {}
+        } else {
+          diagUnlocked = false; try { localStorage.removeItem('lettoreDiag'); } catch (e) {}
+          var dd = $('diag'); if (dd && dd.parentNode) dd.parentNode.removeChild(dd);
+        }
       }
     });
     if (diagUnlocked) { try { showDiag(); } catch (e) {} }
@@ -1950,7 +1956,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-gen').appendChild(d); /* v156 */
     }
-    d.textContent = 'Eventi (v156): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v157): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
