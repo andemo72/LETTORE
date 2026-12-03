@@ -1415,6 +1415,27 @@
     }
     return !!_coM[i];
   }
+  var dzC = null; /* v159: dizionario di pronuncia tenuto in memoria */
+  function dzApply(t) {
+    if (!dzC) {
+      dzC = { map: {}, re: null };
+      try {
+        var keys = [];
+        JSON.parse(localStorage.getItem('lettoreDiz') || '[]').forEach(function (x) {
+          if (x && x.w && x.r) { dzC.map['_' + x.w] = x.r; keys.push(x.w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')); }
+        });
+        keys.sort(function (a, b) { return b.length - a.length; });
+        if (keys.length) dzC.re = new RegExp('(^|[^A-Za-zÀ-ÿ])(' + keys.join('|') + ')(?![A-Za-zÀ-ÿ])', 'gi');
+      } catch (e) {}
+    }
+    if (!dzC.re) return t;
+    return t.replace(dzC.re, function (m, a, w, pos, all) {
+      var r = dzC.map['_' + w.toLowerCase()];
+      if (r === undefined) return m;
+      var fine = w.charAt(w.length - 1) === '.' && !all.slice(pos + m.length).trim();
+      return a + r + (fine ? '.' : '');
+    });
+  }
   function spokenText(i) {
     var t = sents[i].x !== undefined ? sents[i].x : sents[i].t;
     if (sents[i].skip || PAGENUM_RE.test(t)) return '';
@@ -1450,6 +1471,7 @@
     t = t.replace(/(^|[^A-Za-zÀ-ÿ])([A-ZÀ-ÖØ-Þ]{4,})(?![A-Za-zÀ-ÿ])/g, function (m, a, b) { return a + b.toLowerCase(); });
     t = t.replace(/[A-Za-zÀ-ÿ]+/g, function (m) { return (m.length > 1 && /[a-zà-ÿ]/.test(m) && /[A-ZÀ-ÖØ-Þ]/.test(m.slice(1))) ? m.toLowerCase() : m; });   // v71 test: parole miste (sOno, SOno)
     t = t.replace(/[A-Za-zÀ-ÿ]+/g, function (m) { return (m.length > 1 && m === m.toUpperCase() && m !== m.toLowerCase() && ['USA','UFO','ONU'].indexOf(m) < 0) ? m.toLowerCase() : m; });   // v74 test: parole tutte maiuscole in minuscolo per la voce
+    t = dzApply(t);   /* v159 */
     if (cfg.symbols) {
       t = t.replace(/(\d)°(?=\s+[a-zà-ÿ])/g, '$1');
       var lang = (voice && voice.lang ? voice.lang : 'it').toLowerCase().substring(0, 2);
@@ -1647,14 +1669,14 @@
   }
   $('bk').onclick = closeSheets;
   $('gear').onclick = function () { openSheet('sheet-set'); };
-  // ---------- Dizionario di pronuncia (v158): solo elenco, la voce non lo usa ancora ----------
+  // ---------- Dizionario di pronuncia (v158): usato dalla voce da v159 ----------
   (function () {
     var KEY = 'lettoreDiz';
     function nfc(s) { try { return s.normalize('NFC'); } catch (e) { return s; } }
     function load() {
       try { var a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
     }
-    function save(a) { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} }
+    function save(a) { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} dzC = null; /* v159 */ }
     function msg(t) { $('dz-msg').textContent = t; }
     function render() {
       var a = load().slice().sort(function (x, y) { return x.w.localeCompare(y.w); });
@@ -2006,7 +2028,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-gen').appendChild(d); /* v156 */
     }
-    d.textContent = 'Eventi (v158): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v159): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
