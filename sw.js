@@ -1,8 +1,8 @@
 // Service worker: salva i file dell'app nel telefono per farla funzionare offline.
 // Strategia: prima prova la rete (così gli aggiornamenti arrivano da soli), se è offline usa la copia salvata.
-var CACHE = 'lettore-v167';
+var CACHE = 'lettore-v168';
 var FILES = [
-  './', 'index.html', 'app.js', 'manifest.webmanifest',
+  './', 'index.html', 'app.js', 'home.jpg', 'manifest.webmanifest',
   'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png',
   'lib/jszip.min.js', 'lib/pdf.min.js', 'lib/pdf.worker.min.js', 'lib/mammoth.browser.min.js'
 ];
