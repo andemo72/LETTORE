@@ -183,7 +183,7 @@ html:not(.android) .book .act button.mnu{color:inherit;font-size:22px;font-weigh
 [data-theme=celeste]{--pg:#1b4b82;--pgl:#123861;--pgt:#fff8ea}
 #pgtitle{padding:8px 16px;font-size:15px;font-weight:700;border-bottom:1px solid var(--pgl,var(--line));background:var(--pg,var(--bg));color:var(--pgt,var(--txt))}
 #v-lib.sel > #pgtitle{display:none}
-#pgmore{margin-left:-20px}
+#pgmore{margin-left:-20px}#gengear{margin-left:-20px}#homebtn{margin-left:6px}#v-home>header{border-bottom:none;justify-content:flex-end}/* v165 */
 :root{--mi-pad:5px 14px;--mi-gap:1px}
 #pgmenu{position:fixed;z-index:50;background:var(--card);border:1px solid var(--bd);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.35);padding:4px;min-width:190px}
 #pgmenu button{display:block;width:100%;text-align:left;padding:var(--mi-pad);border:none;background:none;color:inherit;font-size:16px;border-radius:8px}
@@ -191,7 +191,10 @@ html:not(.android) .book .act button.mnu{color:inherit;font-size:22px;font-weigh
 </head>
 <body>
 
-<div id="v-lib" class="view on">
+<div id="v-home" class="view on"><!-- v165 Home -->
+  <header><button class="ib" id="homemore" aria-label="Menu"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button></header>
+</div>
+<div id="v-lib" class="view">
   <header><h1 id="libtitle"><span class="d">DEMO</span><span class="r">reader</span></h1>
     <button class="ib" id="refresh" aria-label="Aggiorna l'app">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>

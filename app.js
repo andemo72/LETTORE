@@ -549,6 +549,7 @@
   // ---------- Libreria ----------
   function showView(id) {
     $('v-lib').className = 'view' + (id === 'v-lib' ? ' on' : '');
+    $('v-home').className = 'view' + (id === 'v-home' ? ' on' : ''); /* v165 */
     $('v-read').className = 'view' + (id === 'v-read' ? ' on' : '');
   }
 
@@ -2082,7 +2083,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-gen').appendChild(d); /* v156 */
     }
-    d.textContent = 'Eventi (v164): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v165): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
@@ -2492,12 +2493,19 @@
   genBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>';
   hdr.insertBefore(genBtn, pgBtn);
   genBtn.onclick = function (e) { e.stopPropagation(); closePgMenu(); openSheet('sheet-gen'); };
-  var pgMenu = null;
+  /* v165 comune: casetta nelle pagine e menu dalla Home */
+  var homeBtn = document.createElement('button'); homeBtn.className = 'ib'; homeBtn.id = 'homebtn';
+  homeBtn.setAttribute('aria-label', 'Home');
+  homeBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>';
+  hdr.insertBefore(homeBtn, genBtn);
+  homeBtn.onclick = function (e) { e.stopPropagation(); closePgMenu(); showView('v-home'); };
+  $('homemore').onclick = function (e) { e.stopPropagation(); pgAnchor = $('homemore'); pgBtn.onclick(e); pgAnchor = null; };
+  var pgMenu = null; var pgAnchor = null; /* v165 */
   function closePgMenu() { if (pgMenu && pgMenu.parentNode) pgMenu.parentNode.removeChild(pgMenu); pgMenu = null; }
   var curPage = 'Lista testi';
   var curFolder = null;
   pgTitle.onclick = function () { if (curFolder) { curFolder = null; pgTitle.textContent = 'Raccolte'; renderList(); } };
-  function goPage(name) { curFolder = null; curPage = name; pgTitle.textContent = (name === 'Lista testi') ? 'Lista letture e audio' : name; closePgMenu(); renderList(); } /* v144 comune */
+  function goPage(name) { curFolder = null; curPage = name; pgTitle.textContent = (name === 'Lista testi') ? 'Lista letture e audio' : name; closePgMenu(); showView('v-lib'); renderList(); } /* v144 comune; v165 */
   pgBtn.onclick = function (e) {
     e.stopPropagation();
     if (pgMenu) { closePgMenu(); return; }
@@ -2507,7 +2515,7 @@
       x.onclick = function () { var nm = t.slice(3); goPage(nm === 'Lista letture e audio' ? 'Lista testi' : nm); }; /* v144 comune */
       pgMenu.appendChild(x);
     });
-    var r = pgBtn.getBoundingClientRect();
+    var r = (pgAnchor || pgBtn).getBoundingClientRect(); /* v165 */
     pgMenu.style.top = (r.bottom + 4) + 'px';
     pgMenu.style.right = (window.innerWidth - r.right) + 'px';
     document.body.appendChild(pgMenu);
