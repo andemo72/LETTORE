@@ -41,6 +41,8 @@ html,body{overscroll-behavior-y:none}
 html:not(.android) #libtitle{font-size:26px;padding:5px 0;margin:-5px 0 -5px 4px}/* v147 solo iPhone: scritta DEMOreader 26px */
 html.android #libtitle{font-size:23px}/* v151 solo Android: scritta DEMOreader 23px */
 html:not(.android) #v-lib>header{padding-top:20px}/* v150 solo iPhone: banda DEMOreader abbassata di 10 */
+html:not(.android) #libbar{padding-top:6px;padding-bottom:2px;margin-bottom:calc(min(20px,env(safe-area-inset-bottom))*-1)}/* v152 solo iPhone: banda in basso ridotta */
+html:not(.android) #libbar button.acc{padding-top:8px;padding-bottom:8px}/* v152 solo iPhone */
 html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:-apple-system,system-ui,sans-serif}
 body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
 html.iosapp,html.iosapp body{height:100vh}
