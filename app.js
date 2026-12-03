@@ -1636,6 +1636,7 @@
     $('sheet-pages').classList.remove('open');
     $('sheet-set').classList.remove('open');
     $('sheet-art').classList.remove('open');
+    $('sheet-gen').classList.remove('open'); /* v153 */
     $('bk').classList.remove('on');
   }
   function openSheet(id) {
@@ -1696,11 +1697,12 @@
     cfg.theme = t;
     document.documentElement.setAttribute('data-theme', t);
     $('tc').setAttribute('content', THEMES[t]);
-    var sw = document.querySelectorAll('#sws .sw');
+    var sw = document.querySelectorAll('.sws .sw');
     for (var i = 0; i < sw.length; i++) sw[i].classList.toggle('on', sw[i].getAttribute('data-t') === t);
   }
+  $('sws2').innerHTML = $('sws').innerHTML; /* v153 comune: stessi cerchietti nelle impostazioni generali */
   (function () {
-    var sw = document.querySelectorAll('#sws .sw');
+    var sw = document.querySelectorAll('.sws .sw');
     for (var i = 0; i < sw.length; i++) sw[i].onclick = function () { applyTheme(this.getAttribute('data-t')); saveCfg(); };
     applyTheme(cfg.theme);
     // fascia scura sotto l'orologio dell'iPhone: con gli sfondi chiari l'orologio bianco resterebbe illeggibile
@@ -1934,7 +1936,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-set').appendChild(d);
     }
-    d.textContent = 'Eventi (v152): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v153): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
@@ -2339,6 +2341,11 @@
   pgBtn.setAttribute('aria-label', 'Menu');
   pgBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
   hdr.insertBefore(pgBtn, $('refresh').nextSibling);
+  var genBtn = document.createElement('button'); genBtn.className = 'ib'; genBtn.id = 'gengear'; /* v153 comune */
+  genBtn.setAttribute('aria-label', 'Impostazioni');
+  genBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>';
+  hdr.insertBefore(genBtn, pgBtn);
+  genBtn.onclick = function (e) { e.stopPropagation(); closePgMenu(); openSheet('sheet-gen'); };
   var pgMenu = null;
   function closePgMenu() { if (pgMenu && pgMenu.parentNode) pgMenu.parentNode.removeChild(pgMenu); pgMenu = null; }
   var curPage = 'Lista testi';
