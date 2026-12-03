@@ -298,7 +298,22 @@ html:not(.android) .book .act button.mnu{color:inherit;font-size:22px;font-weigh
   <h2>Impostazioni</h2>
   <h3>Sfondo</h3>
   <div class="sws" id="sws2"></div>
+  <h3>Pronuncia</h3><!-- v158 comune -->
+  <button id="dzopen" style="width:100%;padding:12px">Dizionario di pronuncia</button>
   <div id="verfissa" style="font-size:13px;opacity:.7;text-align:center;margin-top:18px">Versione: 10</div><!-- v154 comune; v155 numero scelto da Andrea -->
+</div>
+
+<div id="sheet-dz" class="sheet"><!-- v158 comune: dizionario di pronuncia -->
+  <div class="grab"></div>
+  <h2>Dizionario di pronuncia</h2>
+  <label for="dz-w">Parola</label>
+  <input type="text" id="dz-w" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <label for="dz-r">Come si legge (con accento)</label>
+  <input type="text" id="dz-r" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <button class="acc" id="dz-add">Aggiungi</button>
+  <div id="dz-msg" style="font-size:14px;min-height:18px;margin:2px 0 8px"></div>
+  <div id="dz-list" style="font-size:15px"></div>
+  <button id="dz-x" style="width:100%;padding:12px;margin-top:12px">Chiudi</button>
 </div>
 
 <div id="sheet-set" class="sheet">

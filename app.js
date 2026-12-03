@@ -1637,6 +1637,7 @@
     $('sheet-set').classList.remove('open');
     $('sheet-art').classList.remove('open');
     $('sheet-gen').classList.remove('open'); /* v153 */
+    $('sheet-dz').classList.remove('open'); /* v158 */
     $('bk').classList.remove('on');
   }
   function openSheet(id) {
@@ -1646,6 +1647,55 @@
   }
   $('bk').onclick = closeSheets;
   $('gear').onclick = function () { openSheet('sheet-set'); };
+  // ---------- Dizionario di pronuncia (v158): solo elenco, la voce non lo usa ancora ----------
+  (function () {
+    var KEY = 'lettoreDiz';
+    function nfc(s) { try { return s.normalize('NFC'); } catch (e) { return s; } }
+    function load() {
+      try { var a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+    }
+    function save(a) { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} }
+    function msg(t) { $('dz-msg').textContent = t; }
+    function render() {
+      var a = load().slice().sort(function (x, y) { return x.w.localeCompare(y.w); });
+      var box = $('dz-list');
+      box.innerHTML = '';
+      if (!a.length) { box.textContent = 'Nessuna parola nel dizionario.'; return; }
+      a.forEach(function (it) {
+        var row = document.createElement('div');
+        row.style.cssText = 'display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px';
+        var sp = document.createElement('span');
+        sp.style.cssText = 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis';
+        sp.textContent = it.w + '  \u2192  ' + it.r;
+        var bt = document.createElement('button');
+        bt.textContent = 'Togli';
+        bt.style.cssText = 'padding:8px 14px';
+        bt.onclick = function () {
+          save(load().filter(function (x) { return x.w !== it.w; }));
+          msg('');
+          render();
+        };
+        row.appendChild(sp);
+        row.appendChild(bt);
+        box.appendChild(row);
+      });
+    }
+    $('dzopen').onclick = function () { msg(''); render(); openSheet('sheet-dz'); };
+    $('dz-x').onclick = closeSheets;
+    $('dz-add').onclick = function () {
+      var w = nfc($('dz-w').value.trim()).toLowerCase();
+      var r = nfc($('dz-r').value.trim());
+      if (!w || !r) { msg('Compila tutti e due i campi.'); return; }
+      if (/\s/.test(w)) { msg('La parola deve essere una sola, senza spazi.'); return; }
+      var a = load().filter(function (x) { return x.w !== w; });
+      a.push({ w: w, r: r });
+      save(a);
+      $('dz-w').value = '';
+      $('dz-r').value = '';
+      msg('Aggiunta: ' + w);
+      render();
+    };
+  })();
 
   // ---------- Torna all'inizio (v24) ----------
   $('totop').onclick = function () {
@@ -1956,7 +2006,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-gen').appendChild(d); /* v156 */
     }
-    d.textContent = 'Eventi (v157): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v158): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
