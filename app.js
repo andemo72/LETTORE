@@ -770,7 +770,7 @@
       box.innerHTML = '';
       rows = {};
       if (!books.length) {
-        /* v138 comune: frase pagina vuota Preferiti */ box.innerHTML = (curPage === 'Preferiti') ? '<div class="empty"><b>Nessun preferito.</b><br>Tocca la \u2606 su un file in In lettura o in una Raccolta.</div>' : (curPage === undefined || curPage === 'In lettura') ? '<div class="empty"><b>Nessun file in lettura/ascolto.</b><br>Aggiungi file da Lista letture e audio o da una Raccolta.</div>' : (curPage === 'Lista testi') ? '<div class="empty"><b>Nessun file in lista.</b><br>Tocca <b>+Aggiungi</b> per caricare un file dal tuo smartphone o tocca <b>Articolo</b> per caricare dal web inserendo un link o copiando il testo.</div>' : '<div class="empty"><b>Nessun libro ancora.</b><br>Tocca <b>+ Aggiungi</b> per caricare un PDF, EPUB, Word o TXT dall\'app File del tuo iPhone.</div>';
+        /* v138 comune: frase pagina vuota Preferiti */ box.innerHTML = (curPage === 'Preferiti') ? '<div class="empty"><b>Nessun preferito.</b><br>Tocca la \u2606 su un file in In lettura o in una Raccolta.</div>' : (curPage === undefined || curPage === 'In lettura') ? '<div class="empty"><b>Nessun file in lettura/ascolto.</b><br>Aggiungi file da Lista letture e audio o da una Raccolta.</div>' : (curPage === 'Lista testi') ? '<div class="empty"><b>Nessun file in lista.</b><br>Tocca <b>+Aggiungi</b> per caricare un file dal tuo smartphone o tocca <b>Articolo</b> per caricare dal web inserendo un link o copiando il testo.<br><br>Prima di cominciare puoi consultare la Guida step to step che trovi nel menu con i 3 puntini in alto.</div>' : '<div class="empty"><b>Nessun libro ancora.</b><br>Tocca <b>+ Aggiungi</b> per caricare un PDF, EPUB, Word o TXT dall\'app File del tuo iPhone.</div>';
         if (selMode) selExit(false);
         return;
       }
@@ -1662,6 +1662,7 @@
     $('sheet-gen').classList.remove('open'); /* v153 */
     $('sheet-dz').classList.remove('open'); /* v158 */
     $('sheet-bm').classList.remove('open'); /* v161 */
+    $('sheet-guida').classList.remove('open'); /* v174 */
     $('bk').classList.remove('on');
   }
   function openSheet(id) {
@@ -1670,6 +1671,7 @@
     $('bk').classList.add('on');
   }
   $('bk').onclick = closeSheets;
+  $('gd-x').onclick = closeSheets; /* v174 */
   $('gear').onclick = function () { openSheet('sheet-set'); };
   // ---------- Dizionario di pronuncia (v158): usato dalla voce da v159 ----------
   (function () {
@@ -2083,7 +2085,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-gen').appendChild(d); /* v156 */
     }
-    d.textContent = 'Eventi (v173): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v174): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
@@ -2511,9 +2513,9 @@
     e.stopPropagation();
     if (pgMenu) { closePgMenu(); return; }
     pgMenu = document.createElement('div'); pgMenu.id = 'pgmenu';
-    ['\uD83D\uDCDA Raccolte', '\uD83C\uDF1F Preferiti', '\uD83D\uDCD6 In lettura', '\uD83D\uDCCB Lista letture e audio'].forEach(function (t) {
+    ['\uD83D\uDCCB Lista letture e audio', '\uD83D\uDCD6 In lettura', '\uD83D\uDCDA Raccolte', '\uD83C\uDF1F Preferiti', '\uD83D\uDCD8 Guida step to step'].forEach(function (t) { /* v174 menu e guida */
       var x = document.createElement('button'); x.textContent = t;
-      x.onclick = function () { var nm = t.slice(3); goPage(nm === 'Lista letture e audio' ? 'Lista testi' : nm); }; /* v144 comune */
+      x.onclick = function () { var nm = t.slice(3); if (nm === 'Guida step to step') { closePgMenu(); openSheet('sheet-guida'); return; } goPage(nm === 'Lista letture e audio' ? 'Lista testi' : nm); }; /* v144 comune */
       pgMenu.appendChild(x);
     });
     var r = (pgAnchor || pgBtn).getBoundingClientRect(); /* v165 */
