@@ -1663,6 +1663,7 @@
     $('sheet-dz').classList.remove('open'); /* v158 */
     $('sheet-bm').classList.remove('open'); /* v161 */
     $('sheet-guida').classList.remove('open'); /* v174 */
+    Array.prototype.forEach.call(document.querySelectorAll('#sheet-guida details'), function (d) { d.removeAttribute('open'); }); /* v175 capitoli chiusi */
     $('bk').classList.remove('on');
   }
   function openSheet(id) {
@@ -2085,7 +2086,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-gen').appendChild(d); /* v156 */
     }
-    d.textContent = 'Eventi (v174): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v175): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
