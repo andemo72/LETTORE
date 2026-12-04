@@ -606,7 +606,7 @@
     dbAll('books').then(function (books) {
       books.sort(function (a, b) { return (b.last || 0) - (a.last || 0); });
       if (curPage === undefined || curPage === 'In lettura') { books = books.filter(function (x) { return x.reading === true; }); }
-      if (curPage === 'Lista testi') { books = books.filter(function (x) { return !x.folder && !x.fav; }); } /* v135 comune */
+      if (curPage === 'Lista testi') { books = books.filter(function (x) { return !x.folder && !x.fav && x.reading !== true; }); } /* v135 comune, v176 anche In lettura */
       if (curPage === 'Preferiti') { books = books.filter(function (x) { return x.fav === true; }); } /* v135 comune */
       var setFav = function (b, on) { /* v135 comune */
         dbGet('books', b.id).then(function (x) {
@@ -2086,7 +2086,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-gen').appendChild(d); /* v156 */
     }
-    d.textContent = 'Eventi (v175): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v176): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
