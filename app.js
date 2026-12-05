@@ -1082,6 +1082,7 @@
     try { a.removeAttribute('src'); a.load(); } catch (e) {}
     if (mp3Url) { URL.revokeObjectURL(mp3Url); mp3Url = null; }
     bannerOff(); /* v178 */
+    if (!IS_ANDROID) { try { a.src = ''; a.removeAttribute('src'); a.srcObject = null; a.load(); } catch (e) {} a = null; logEv('v180 iPhone: riproduttore MP3 smontato'); } /* v180 */
   }
   function openMp3(b, t) {
     if (!t || !t.blob) { alert('Audio non trovato.'); return; }
@@ -2102,7 +2103,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-gen').appendChild(d); /* v156 */
     }
-    d.textContent = 'Eventi (v179): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v180): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
