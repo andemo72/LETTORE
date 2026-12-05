@@ -1098,7 +1098,7 @@
     try { a.removeAttribute('src'); a.load(); } catch (e) {}
     if (mp3Url) { URL.revokeObjectURL(mp3Url); mp3Url = null; }
     bannerOff(); /* v178 */
-    if (!IS_ANDROID) { try { a.src = ''; a.removeAttribute('src'); a.srcObject = null; a.load(); } catch (e) {} a = null; logEv('v180 iPhone: riproduttore MP3 smontato'); } /* v180 */
+    if (!IS_ANDROID) { try { a.remove(); } catch (e) {} try { a.src = ''; a.removeAttribute('src'); a.srcObject = null; a.load(); } catch (e) {} a = null; logEv('v180 iPhone: riproduttore MP3 smontato'); } /* v180 */
     if (!IS_ANDROID) mp3Ghost(); /* v181 */
   }
   function openMp3(b, t) {
@@ -1107,7 +1107,8 @@
     if (playing) pause(); /* v84 */
     mp3Book = b;
     mp3Url = URL.createObjectURL(t.blob);
-    var a = new Audio(mp3Url);
+    var a;
+    if (IS_ANDROID) { a = new Audio(mp3Url); } else { a = document.createElement('audio'); a.setAttribute('playsinline', ''); a.src = mp3Url; document.body.appendChild(a); logEv('v182 iPhone: riproduttore MP3 nella pagina'); } /* v182 */
     a.preload = 'metadata';
     mp3Au = a;
     mp3ApplyRate(); /* v82 */
@@ -2120,7 +2121,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-gen').appendChild(d); /* v156 */
     }
-    d.textContent = 'Eventi (v181): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v182): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
