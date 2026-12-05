@@ -1081,6 +1081,7 @@
     if ('mediaSession' in navigator) { try { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; } catch (e) {} }
     try { a.removeAttribute('src'); a.load(); } catch (e) {}
     if (mp3Url) { URL.revokeObjectURL(mp3Url); mp3Url = null; }
+    bannerOff(); /* v178 */
   }
   function openMp3(b, t) {
     if (!t || !t.blob) { alert('Audio non trovato.'); return; }
@@ -1636,7 +1637,14 @@
   $('pos').onchange = function () { var n = parseInt(this.value, 10); if (playing) speak(n); else show(n, true); };
   // tasto indietro del telefono (Android): chiude i pannelli, poi torna alla libreria invece di uscire dall'app
   var histPushed = false;
-  function goBack() { try { localStorage.removeItem('lettore-open'); } catch (e) {} pause(); clearSleep(); closeSheets(); showView('v-lib'); renderList(); }
+  /* v178: uscita dal file, chiude il banner (voce e silenzio svuotati, titolo e stato azzerati) */
+  function bannerOff() {
+    try { if (pAudio) { pAudio.onended = null; pAudio.pause(); pAudio.removeAttribute('src'); pAudio.load(); } } catch (e) {}
+    try { if (keepAu) { keepAu.pause(); keepAu.removeAttribute('src'); keepAu.load(); keepAu = null; } } catch (e) {}
+    if ('mediaSession' in navigator) { try { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; } catch (e) {} }
+    logEv('v178 uscita dal file: banner chiuso');
+  }
+  function goBack() { try { localStorage.removeItem('lettore-open'); } catch (e) {} pause(); clearSleep(); closeSheets(); bannerOff(); showView('v-lib'); renderList(); } /* v178 */
   $('back').onclick = function () { if (histPushed) { history.back(); } else { goBack(); } };
   window.addEventListener('popstate', function () {
     if (selMode) { selExit(true); return; }
@@ -2086,7 +2094,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-gen').appendChild(d); /* v156 */
     }
-    d.textContent = 'Eventi (v177): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v178): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
