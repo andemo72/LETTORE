@@ -13,8 +13,16 @@
   "theme_color": "#14161a",
   "share_target": {
     "action": "./index.html",
-    "method": "GET",
-    "params": { "title": "title", "text": "text", "url": "url" }
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url",
+      "files": [
+        { "name": "file", "accept": [".txt", ".pdf", ".epub", ".docx", ".md", ".html", ".htm", ".mp3", "audio/mpeg", "text/plain", "text/markdown", "text/html", "application/pdf", "application/epub+zip", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"] }
+      ]
+    }
   },
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

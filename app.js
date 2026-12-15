@@ -1045,6 +1045,36 @@
     return { link: m ? m[0].replace(/[).,;]+$/, '') : '', text: p.text || '', title: p.title || '' };
   }
 
+  /* v186 solo Android: prende i file condivisi dal cassetto temporaneo "cond-tmp" e li importa come con +Aggiungi */
+  function condTake() {
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    try { localStorage.removeItem('lettore-open'); } catch (e) {}
+    if (!window.caches) return;
+    caches.open('cond-tmp').then(function (c) {
+      return c.keys().then(function (ks) {
+        var chain = Promise.resolve(), n = 0;
+        ks.forEach(function (rq) {
+          chain = chain.then(function () {
+            return c.match(rq).then(function (r) {
+              if (!r) return;
+              var nm = '';
+              try { nm = decodeURIComponent(r.headers.get('X-Name') || ''); } catch (e) {}
+              return r.blob().then(function (b) {
+                n++;
+                return importFile(new File([b], nm || 'Senza titolo', { type: b.type })).catch(function (e) { alert(nm + ':\n' + e.message); });
+              });
+            });
+          });
+        });
+        return chain.then(function () { return caches.delete('cond-tmp'); }).then(function () {
+          setStatus(''); renderList();
+          try { goPage('Lista testi'); } catch (e) {}
+          logEv('v186 Android: file condivisi ricevuti: ' + n);
+        });
+      });
+    }).catch(function (e) { try { logEv('v186 condivisione: errore ' + e.message); } catch (x) {} });
+  }
+
   // ---------- Lettore ----------
   var book = null, sents = [], cur = 0, playing = false, gen = 0;
   var pageStart = -1, spans = [], curEl = null;
@@ -2104,7 +2134,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-gen').appendChild(d); /* v156 */
     }
-    d.textContent = 'Eventi (v185): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v186): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
@@ -2489,7 +2519,8 @@
     } catch (e) {}
     var sh = null;
     try { sh = readShare(); } catch (e) {}
-    if (sh) {
+    if (IS_ANDROID && /[?&]cond=1/.test(location.search)) { condTake(); } /* v186 solo Android */
+    else if (sh) {
       try { history.replaceState(null, '', location.pathname); } catch (e) {}
       try { localStorage.removeItem('lettore-open'); } catch (e) {}
       artMsg('');
