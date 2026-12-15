@@ -2104,7 +2104,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-gen').appendChild(d); /* v156 */
     }
-    d.textContent = 'Eventi (v183): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v184): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
@@ -2521,7 +2521,17 @@
   hdr.insertBefore(homeBtn, genBtn);
   homeBtn.onclick = function (e) { e.stopPropagation(); closePgMenu(); showView('v-home'); };
   $('homemore').onclick = function (e) { e.stopPropagation(); pgAnchor = $('homemore'); pgBtn.onclick(e); pgAnchor = null; };
-  $('homeenter').onclick = function (e) { e.stopPropagation(); goPage('Lista testi'); }; /* v173 Entra */
+  var notifAsk = function () { /* v184 iPhone: chiede il permesso notifiche una volta sola */
+    try {
+      if (navigator.standalone !== true || /Android/i.test(navigator.userAgent)) return;
+      if (typeof Notification === 'undefined' || Notification.permission !== 'default') return;
+      if (localStorage.getItem('lettoreNotif')) return;
+      localStorage.setItem('lettoreNotif', '1');
+      if (!window.confirm("Serve per far comparire Demo Reader tra le app di iPhone. Toccando OK, iOS chiedera di consentire le notifiche (non ne arrivera nessuna).")) return;
+      Notification.requestPermission(function () {});
+    } catch (err) {}
+  };
+  $('homeenter').onclick = function (e) { e.stopPropagation(); notifAsk(); goPage('Lista testi'); }; /* v173 Entra; v184 notifAsk */
   var pgMenu = null; var pgAnchor = null; /* v165 */
   function closePgMenu() { if (pgMenu && pgMenu.parentNode) pgMenu.parentNode.removeChild(pgMenu); pgMenu = null; }
   var curPage = 'Lista testi';
