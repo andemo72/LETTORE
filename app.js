@@ -604,7 +604,7 @@
 
   function renderList() {
     dbAll('books').then(function (books) {
-      books.sort(function (a, b) { return (b.last || 0) - (a.last || 0); });
+      books.sort(function (a, b) { return String(a.title || '').localeCompare(String(b.title || ''), 'it', { numeric: true, sensitivity: 'base' }) || ((b.last || 0) - (a.last || 0)); }); /* v187 comune: ordine alfabetico/numerico */
       if (curPage === undefined || curPage === 'In lettura') { books = books.filter(function (x) { return x.reading === true; }); }
       if (curPage === 'Lista testi') { books = books.filter(function (x) { return !x.folder && !x.fav && x.reading !== true; }); } /* v135 comune, v176 anche In lettura */
       if (curPage === 'Preferiti') { books = books.filter(function (x) { return x.fav === true; }); } /* v135 comune */
@@ -677,7 +677,7 @@
         books.forEach(function (x) {
           if (x.folder) { if (!cnt[x.folder]) { cnt[x.folder] = 0; names.push(x.folder); } cnt[x.folder]++; }
         });
-        names.sort();
+        names.sort(function (p, q) { return String(p).localeCompare(String(q), 'it', { numeric: true, sensitivity: 'base' }); }); /* v187 comune */
         /* v131 comune: menu cartelle */
         var renameFolder = function (n) {
           renameWin(n, function (name) {
@@ -886,7 +886,7 @@
         dbAll('books').then(function (all) {
           var names = [];
           all.forEach(function (x) { if (x.folder && names.indexOf(x.folder) < 0) names.push(x.folder); });
-          names.sort();
+          names.sort(function (p, q) { return String(p).localeCompare(String(q), 'it', { numeric: true, sensitivity: 'base' }); }); /* v187 comune */
           var me = all.filter(function (x) { return x.id === b.id; })[0];
           var cur = (me && me.folder) ? me.folder : null;
           if (cur) { if (direct) showList(names, cur); else showHere(cur, names); } else if (names.length) showList(names, null); else showCreate(names, null);
@@ -2134,7 +2134,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-gen').appendChild(d); /* v156 */
     }
-    d.textContent = 'Eventi (v186): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v187): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
