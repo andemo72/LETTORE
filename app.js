@@ -77,6 +77,7 @@
   /* v190: Mammoth 1.13.1 (lettore dei file Word) */
   /* v191: tolta da engine.js la voce non ufficiale Miro (codice non usato) */
   /* v192: tolto test.html (pagina di prova Piper non usata dall'app) */
+  /* v193: controllo sha256 dei file delle voci Piper prima di salvarli */
   function readDocx(file) {
     return file.arrayBuffer().then(function (buf) {
       return mammoth.extractRawText({ arrayBuffer: buf });
@@ -2146,7 +2147,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-gen').appendChild(d); /* v156 */
     }
-    d.textContent = 'Eventi (v192): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Eventi (v193): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
