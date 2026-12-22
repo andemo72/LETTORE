@@ -1,6 +1,12 @@
 /* Lettore - app di lettura vocale offline (PWA) */
 (function () {
   'use strict';
+  /* v194 */ var cspV = [];
+  document.addEventListener('securitypolicyviolation', function (e) {
+    var t = (e.effectiveDirective || e.violatedDirective) + ' ' + String(e.blockedURI || '').slice(0, 60);
+    if (cspV.indexOf(t) < 0 && cspV.length < 20) { cspV.push(t); try { showDiag(); } catch (x) {} }
+  });
+  try { fetch('data:,prova').catch(function () {}); } catch (x) {}
 
   // ---------- Piccole utilità ----------
   function $(id) { return document.getElementById(id); }
@@ -78,6 +84,7 @@
   /* v191: tolta da engine.js la voce non ufficiale Miro (codice non usato) */
   /* v192: tolto test.html (pagina di prova Piper non usata dall'app) */
   /* v193: controllo sha256 dei file delle voci Piper prima di salvarli */
+  /* v194: regolamento CSP in sola segnalazione */
   function readDocx(file) {
     return file.arrayBuffer().then(function (buf) {
       return mammoth.extractRawText({ arrayBuffer: buf });
@@ -2147,7 +2154,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-gen').appendChild(d); /* v156 */
     }
-    d.textContent = 'Eventi (v193): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Regolamento: ' + (cspV.length ? cspV.join(' | ') : 'nessuna nota') + '\n' + 'Eventi (v194): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce

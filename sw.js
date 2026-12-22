@@ -1,6 +1,7 @@
 // Service worker: salva i file dell'app nel telefono per farla funzionare offline.
 // Strategia: prima prova la rete (così gli aggiornamenti arrivano da soli), se è offline usa la copia salvata.
-var CACHE = 'lettore-v193';
+var CACHE = 'lettore-v194';
+var CSP = "default-src 'self'; script-src 'self' 'sha256-bd9QJcgCY3atjuJd/PCskr4UDyttQrioYldSH4mMjPA=' 'sha256-tv3JKXzR9T2MYK5KLJARQ7vppzyWteSCQG5FOrlbnhY=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; connect-src 'self' blob: https://huggingface.co https://*.huggingface.co https://*.hf.co https://lettore-articoli-bbc4.topaus123.workers.dev; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'"; /* v194 */
 var FILES = [
   './', 'index.html', 'app.js', 'home.jpg', 'manifest.webmanifest',
   'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png',
@@ -33,6 +34,7 @@ function iso(r) {
   var h = new Headers(r.headers);
   h.set('Cross-Origin-Opener-Policy', 'same-origin');
   h.set('Cross-Origin-Embedder-Policy', 'require-corp');
+  h.set('Content-Security-Policy-Report-Only', CSP); /* v194: segnala soltanto, non blocca */
   return new Response(r.body, { status: r.status, statusText: r.statusText, headers: h });
 }
 
