@@ -7,6 +7,26 @@
     if (e.sourceFile) { var f = String(e.sourceFile); k += ' da ' + (f.indexOf('blob:') === 0 ? 'blob' : (f.split('?')[0].split('/').pop() || 'pagina').slice(0, 40)) + ':' + e.lineNumber + ':' + e.columnNumber; }
     if (!cspV.some(function (v) { return v.indexOf(k + ' @') === 0; }) && cspV.length < 20) { var d = new Date(); cspV.push(k + ' @' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2)); try { showDiag(); } catch (x) {} }
   });
+  /* v197 comune: avviso a schermo quando il regolamento blocca davvero qualcosa */
+  var avvisoFatto = false, provaVista = false, avvbtn = document.getElementById('avvbtn');
+  function avvisiOn() { try { return localStorage.getItem('lettoreAvvisi') !== 'no'; } catch (x) { return true; } }
+  function avvTesto() { if (avvbtn) avvbtn.textContent = 'Avvisi di protezione: ' + (avvisiOn() ? 'Sì' : 'No'); }
+  if (avvbtn) avvbtn.onclick = function () { try { localStorage.setItem('lettoreAvvisi', avvisiOn() ? 'no' : 'si'); } catch (x) {} avvTesto(); };
+  avvTesto();
+  document.addEventListener('securitypolicyviolation', function (e) {
+    var dir = e.effectiveDirective || e.violatedDirective, uri = String(e.blockedURI || '');
+    if (dir === 'connect-src' && uri.indexOf('data') === 0 && !provaVista) { provaVista = true; return; } /* la prova finta */
+    if (e.disposition === 'report' || avvisoFatto || !avvisiOn()) return;
+    avvisoFatto = true;
+    var b = document.createElement('div'), t = document.createElement('div'), p = document.createElement('div'), c = document.createElement('button');
+    b.style.cssText = 'position:fixed;left:16px;right:16px;top:30%;z-index:99999;background:#14161a;color:#fff;border:2px solid #ffb454;border-radius:12px;padding:16px';
+    t.textContent = 'Protezione attiva: ho bloccato un\'operazione non prevista. Se qualcosa non funziona, fai uno screenshot di questo avviso e mandalo ad Andrea.';
+    p.style.cssText = 'font-size:12px;opacity:.7;margin:10px 0;word-break:break-all';
+    p.textContent = 'v197 · ' + dir + ' ' + uri.slice(0, 60) + ' · ' + String(e.sourceFile || '').split('?')[0].split('/').pop().slice(0, 40) + ':' + (e.lineNumber || 0);
+    c.textContent = 'Chiudi'; c.style.cssText = 'width:100%;padding:12px';
+    c.onclick = function () { b.parentNode.removeChild(b); };
+    b.appendChild(t); b.appendChild(p); b.appendChild(c); document.body.appendChild(b);
+  });
   try { fetch('data:,prova').catch(function () {}); } catch (x) {}
 
   // ---------- Piccole utilità ----------
@@ -88,6 +108,7 @@
   /* v194: regolamento CSP in sola segnalazione */
   /* v195: registro segnalazioni con origine e momento */
   /* v196: lasciapassare blob solo all'operaio voce */
+  /* v197: regolamento che blocca + avviso */
   function readDocx(file) {
     return file.arrayBuffer().then(function (buf) {
       return mammoth.extractRawText({ arrayBuffer: buf });
@@ -2157,7 +2178,7 @@
       d.style.cssText = 'white-space:pre-wrap;margin-top:18px;font-size:12px;color:var(--mut);text-align:center';
       $('sheet-gen').appendChild(d); /* v156 */
     }
-    d.textContent = 'Regolamento: ' + (cspV.length ? cspV.join(' | ') : 'nessuna nota') + '\n' + 'Eventi (v196): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
+    d.textContent = 'Regolamento: ' + (cspV.length ? cspV.join(' | ') : 'nessuna nota') + '\n' + 'Eventi (v197): ' + (evlog.length ? evlog.join(' | ') : 'nessuno') + '\n' + (diag.gen ? 'Velocità della voce neurale: ×' + (diag.aud / diag.gen).toFixed(1) + ' (sopra 1.0 = scorrevole) · calcolo su ' + (PiperEngine.threads ? PiperEngine.threads() : 1) + ' cuore/i' : '');
   }
 
   // genera l'audio una frase alla volta, restando sempre un po' avanti rispetto alla voce
